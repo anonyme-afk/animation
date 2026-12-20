@@ -93,9 +93,9 @@ def _make_sky(day=True):
 
     if day:
         # dégradé doré → bleu profond
-        stops = [(0.0, (1.00, 0.55, 0.30)), (0.13, (0.78, 0.58, 0.52)),
-                 (0.28, (0.34, 0.47, 0.72)), (0.60, (0.075, 0.185, 0.46)),
-                 (1.0, (0.012, 0.045, 0.20))]
+        stops = [(0.0, (0.62, 0.30, 0.15)), (0.13, (0.46, 0.33, 0.33)),
+                 (0.28, (0.20, 0.31, 0.56)), (0.60, (0.045, 0.115, 0.34)),
+                 (1.0, (0.010, 0.035, 0.16))]
     else:
         stops = [(0.0, (0.075, 0.030, 0.050)), (0.20, (0.040, 0.028, 0.060)),
                  (0.55, (0.012, 0.016, 0.042)), (1.0, (0.002, 0.004, 0.014))]
@@ -117,14 +117,14 @@ def _make_sky(day=True):
     py = dy / den * 0.85
     n1 = _fbm(px, py, 3.0, octaves=5, lac=2.05, gain=0.55)
     n1b = _fbm(px * 2.6 + 4.0, py * 2.6, 9.0, octaves=3)
-    cov = _smooth(0.50, 0.63, n1 * 0.78 + n1b * 0.22)
+    cov = _smooth(0.575, 0.69, n1 * 0.80 + n1b * 0.20)
     hz = _smooth(0.015, 0.20, zc)
     cov = cov * hz
     billow = _smooth(0.35, 0.75, n1b * 0.6 + n1 * 0.4)
     if day:
-        dark_c = np.array((0.16, 0.17, 0.25), dtype=np.float32)
-        mid_c = np.array((0.66, 0.50, 0.44), dtype=np.float32)
-        lit_c = np.array((1.05, 0.80, 0.62), dtype=np.float32)
+        dark_c = np.array((0.065, 0.075, 0.13), dtype=np.float32)
+        mid_c = np.array((0.30, 0.23, 0.23), dtype=np.float32)
+        lit_c = np.array((0.78, 0.58, 0.44), dtype=np.float32)
         ccol = _mix3(_mix3(dark_c, mid_c, _smooth(0.25, 0.60, billow)), lit_c,
                      _smooth(0.60, 0.95, billow))
     else:
@@ -140,9 +140,9 @@ def _make_sky(day=True):
     cy = dy * 3.4
     cz2 = zc * 1.2
     n2 = _fbm(cx + cz2 * 0.6 + 2.0, cy - cz2 * 0.3, 21.0, octaves=4, lac=2.1, gain=0.5)
-    cir = _smooth(0.54, 0.72, n2) * _smooth(0.04, 0.40, zc) * 0.42
+    cir = _smooth(0.56, 0.74, n2) * _smooth(0.04, 0.40, zc) * 0.30
     if day:
-        cir_c = np.array((1.0, 0.88, 0.78), dtype=np.float32)
+        cir_c = np.array((0.62, 0.55, 0.52), dtype=np.float32)
     else:
         cir_c = np.array((0.14, 0.15, 0.22), dtype=np.float32)
     img = _mix3(img, cir_c, cir)
@@ -170,20 +170,27 @@ def bake_sky_textures(force=False):
     images = {}
     for name, day in (("Ciel_Jour", True), ("Ciel_Nuit", False)):
         path = os.path.join(ASSET_DIR, f"{name}.exr")
-        img = bpy.data.images.get(name)
-        if img is None:
+        need = force or not os.path.exists(path)
+        old = bpy.data.images.get(name)
+        if old is not None and not need and old.size[0] == SKY_W and old.packed_file is not None:
+            images[name] = old
+            continue
+        if old is not None:
+            bpy.data.images.remove(old)
+        if need:
             img = bpy.data.images.new(name, SKY_W, SKY_H, alpha=False, float_buffer=True)
-        if force or not os.path.exists(path) or img.size[0] != SKY_W:
             arr = _make_sky(day)
             rgba = np.ones((SKY_H, SKY_W, 4), dtype=np.float32)
             rgba[..., :3] = arr
-            # Blender attend les pixels du bas vers le haut : v=0 en bas → ordre direct
             img.pixels.foreach_set(rgba.ravel())
             img.filepath_raw = path
             img.file_format = 'OPEN_EXR'
             img.save()
+            bpy.data.images.remove(img)
+        # rechargement propre depuis le fichier (valeurs linéaires exactes)
+        img = bpy.data.images.load(path, check_existing=False)
+        img.name = name
         try:
-            img.reload()
             img.colorspace_settings.name = 'Linear Rec.709'
         except Exception:
             pass
