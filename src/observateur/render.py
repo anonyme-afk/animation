@@ -74,6 +74,12 @@ def setup_render(scene, preset="final_still", res_x=None, res_y=None, res_percen
     scene.render.image_settings.compression = 30
     scene.render.film_transparent = False
 
+    # En preset animation sur CPU, les nappes additives (surcoût de transparence
+    # ~3-5 s/image) sont masquées ; les spots et la fissure suffisent.
+    col_rays = bpy.data.collections.get('16_RAYONS_VOLUMETRIQUES')
+    if col_rays is not None:
+        col_rays.hide_render = (preset == 'animation')
+
     # volumes désactivables (preset animation) — fonctionne aussi après
     # rechargement du .blend (REGISTRY vide) grâce aux noms d'objets
     show_vol = q['volumes']
