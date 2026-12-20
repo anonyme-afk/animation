@@ -129,9 +129,9 @@ def build_world(scene):
     n1 = U.noise_node(nt, scale=1.0, detail=3.0, roughness=0.56, distortion=0.35, dims='3D',
                       loc=(-520, -190), vector=uv_map.outputs[0])
     # seuil de couverture : descend avec Storm (les nuages envahissent le ciel)
-    thr = U.math_node(nt, 'MULTIPLY_ADD', v_storm.outputs[0], -0.18, loc=(-520, -420))
-    thr.inputs[2].default_value = 0.53
-    shift = U.math_node(nt, 'SUBTRACT', thr.outputs[0], 0.50, loc=(-520, -520))
+    # n1_shift = n1 - seuil, seuil = 0.56 - 0.18*Storm  (plus il y a d'orage, plus le seuil baisse)
+    shift = U.math_node(nt, 'MULTIPLY_ADD', v_storm.outputs[0], 0.18, loc=(-520, -420))
+    shift.inputs[2].default_value = -0.56
     n1_shift = U.math_node(nt, 'ADD', n1.outputs['Fac'], shift.outputs[0], loc=(-320, -120))
     cov_map = U.node(nt, 'ShaderNodeMapRange', (-320, -260))
     cov_map.inputs['From Min'].default_value = 0.0
@@ -486,9 +486,9 @@ def build_nebula_veil(col):
                 scale = 1.0 / rr
             px = xx * scale * w * 0.5
             pz = zz * scale * h * 0.5
-            # léger bombé 3D du voile
-            py = cy + 140.0 * (1.0 - min(1.0, rr_n)) * 0.0
-            verts.append((cx + px, py, cz + pz))
+            # maillage centré sur l'origine : l'objet est placé à P.nebu_centre
+            # (permet de l'animer en échelle sans le déplacer)
+            verts.append((px, 0.0, pz))
             uvs.append((tx, tz))
     for iz in range(nz):
         for ix in range(nx):
@@ -557,6 +557,7 @@ def build_nebula_veil(col):
 
     obj = U.new_mesh_object("AuDela_Voile_Nebuleuse", verts, faces, col, materials=[mat],
                             smooth=True)
+    obj.location = (cx, cy, cz)
     obj.visible_shadow = False
     U.REGISTRY['nebuleuse'] = {'objet': obj, 'mat': mat, 'Temps': v_time, 'Lueur': v_lueur}
     return obj

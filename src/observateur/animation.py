@@ -88,6 +88,14 @@ def animate_sky():
     if neb:
         U.key_sequence(neb['Temps'].outputs[0], _linear('t', 0.0, 2.6))
         U.key_sequence(neb['Lueur'].outputs[0], _tl('nebuleuse'))
+        # le voile reste réduit à néant avant l'ouverture de la fissure
+        ob = neb['objet']
+        for frame, sc in [(1, (0.001, 1.0, 0.001)), (214, (0.001, 1.0, 0.001)),
+                          (240, (0.30, 1.0, 0.14)), (280, (0.62, 1.0, 0.48)),
+                          (325, (0.88, 1.0, 0.82)), (370, (1.0, 1.0, 1.0)), (600, (1.0, 1.0, 1.0))]:
+            ob.scale = sc
+            ob.keyframe_insert('scale', frame=frame)
+        U.set_interpolation(ob, interp='BEZIER', handle='AUTO_CLAMPED')
 
 
 # ---------------------------------------------------------------------------
