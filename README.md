@@ -201,11 +201,12 @@ Mesures et décisions techniques :
 | World shader à bruits Perlin : ≈ 9 s pour un rendu test 384×216 à 4 éch. | Ciel **pré-calculé** en 2 cartes EXR 512×256 (NumPy vectorisé), Monde à 2 textures + maths |
 | Volumes Cycles : ≈ 4–6× le coût d'image | Volumes **construits et configurables** ; désactivés sur CPU pour l'animation, activables (`--volumes 1`) sur GPU |
 | EEVEE logiciel (llvmpipe) : 93 s pour une image triviale | Cycles CPU uniquement |
-| Coût fixe ≈ 4–6 s/image + coût pixel | Animation rendue en **384×216**, 3 éch., OIDN, 12 fps → interpolation ffmpeg 24 fps → upscale 1920×1080 |
+| Coût fixe ≈ 4–6 s/image + coût pixel | Animation rendue en **384×216**, 3 éch., 200 images (8 im/s) → interpolation ffmpeg 24 fps → upscale 1920×1080 |
 | Images clés 1920×1080 : plusieurs minutes chacune | 5 images clés en 4 éch. + OIDN, volumes désactivés |
 
 > **Honnêteté technique** : la vidéo livrée est un rendu d'animation **adapté à la puissance CPU**
-> (rendu 384×216 à 12 images/s interpolé à 24 fps puis suréchantillonné en 1920×1080 avec ffmpeg).
+> (rendu 384×216 à 8 images/s interpolé à 24 fps puis suréchantillonné en 1920×1080 avec ffmpeg,
+> sans volumes ni nappes additives, sans débruitage).
 > Le `.blend`, lui, est configuré en **1920×1080 / 24 fps / 600 images / Cycles** : sur une machine
 > GPU, les mêmes scripts relancés sans compromis (volumes activés, 32–96 échantillons, 24 fps)
 > donnent le rendu final haute définition.
@@ -228,7 +229,7 @@ Mesures et décisions techniques :
 ## 9. Limites connues
 
 - Pas de GPU : les volumes de nuages et la dispersion de cornée ne sont pas activés dans la vidéo.
-- L'interpolation 12→24 fps de la vidéo peut produire de légers artefacts sur les particules rapides.
+- L'interpolation 8→24 fps de la vidéo peut produire de légers artefacts sur les particules rapides.
 - Les personnages sont des silhouettes procédurales stylisées (pas de rig de peau ni de vêtements simulés).
 
 ---
