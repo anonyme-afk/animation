@@ -39,13 +39,33 @@ def _mat_tissu():
 
 
 def _mat_peau():
+    """Peau humaine réaliste : SSS, pores, variation de teinte, léger vernis."""
     mat = U.new_material("Mat_Humain_Peau")
+    nt = mat.node_tree
     p = U.principled_of(mat)
-    p.inputs['Base Color'].default_value = (0.20, 0.135, 0.105, 1.0)
-    p.inputs['Roughness'].default_value = 0.62
-    p.inputs['Subsurface Weight'].default_value = 0.08
-    p.inputs['Subsurface Radius'].default_value = (0.4, 0.15, 0.08)
-    p.inputs['Subsurface Scale'].default_value = 0.02
+    p.inputs['Roughness'].default_value = 0.55
+    p.inputs['Subsurface Weight'].default_value = 0.22
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.16)
+    p.inputs['Subsurface Scale'].default_value = 0.012
+    p.inputs['Specular IOR Level'].default_value = 0.5
+    p.inputs['Coat Weight'].default_value = 0.08
+    p.inputs['Coat Roughness'].default_value = 0.35
+    tc = U.node(nt, 'ShaderNodeTexCoord', (-900, 0))
+    # teinte : bruni par le soleil, rougeurs aux extrémités
+    n = U.noise_node(nt, scale=40.0, detail=3.0, roughness=0.55, loc=(-700, 0),
+                     vector=tc.outputs['Object'])
+    ramp = U.ramp_node(nt, [(0.3, (0.17, 0.105, 0.075, 1.0)), (0.62, (0.26, 0.16, 0.115, 1.0)),
+                           (0.85, (0.33, 0.17, 0.12, 1.0))], loc=(-480, 0),
+                      input_socket=n.outputs['Fac'])
+    nt.links.new(ramp.outputs[0], p.inputs['Base Color'])
+    # pores + rides
+    pores = U.noise_node(nt, scale=420.0, detail=2.0, roughness=0.5, loc=(-700, -280),
+                         vector=tc.outputs['Object'])
+    wrinkle = U.noise_node(nt, scale=90.0, detail=3.0, roughness=0.6, loc=(-700, -520),
+                           vector=tc.outputs['Object'])
+    add = U.math_node(nt, 'ADD', pores.outputs['Fac'], wrinkle.outputs['Fac'], loc=(-480, -400))
+    bump = U.bump_node(nt, add.outputs[0], strength=0.12, distance=0.0015, loc=(-260, -400))
+    nt.links.new(bump.outputs[0], p.inputs['Normal'])
     return mat
 
 
@@ -170,14 +190,29 @@ def _human_mesh(name, H, pose, mats, rnd):
     # bras
     for s in ('l', 'r'):
         tube([J[f'sh_{s}'], J[f'el_{s}'], J[f'wr_{s}']], [0.040, 0.033, 0.025], 8, 0)
-        ball(J[f'wr_{s}'], 0.028, 0.032, 0.038, 1)
+        wr = J[f'wr_{s}']
+        ball(wr, 0.020, 0.028, 0.032, 1)   # paume
+        for k in range(5):
+            off = (k - 2) * 0.013
+            ln = 0.055 if k in (1, 2, 3) else (0.045 if k == 0 else 0.035)
+            tube([(wr[0] + off * 0.5, wr[1] + 0.006, wr[2] - 0.020),
+                  (wr[0] + off, wr[1] + 0.014, wr[2] - 0.020 - ln * 0.6),
+                  (wr[0] + off * 1.15, wr[1] + 0.030, wr[2] - 0.024 - ln)],
+                 [0.0065, 0.0055, 0.0035], 5, 1)
     # cou + tête + mâchoire
     tube([J['neck'], (J['head'][0], J['head'][1] - 0.005, J['head'][2] - 0.045)],
          [0.036, 0.034], 8, 1)
     hc = J['head']
-    ball(hc, 0.058, 0.068, 0.078, 1)
-    # nez / menton (petit relief face +Y)
-    ball((hc[0], hc[1] + 0.06, hc[2] - 0.012), 0.016, 0.022, 0.026, 1)
+    ball(hc, 0.058, 0.068, 0.078, 1)                           # crâne
+    ball((hc[0], hc[1] + 0.022, hc[2] - 0.035), 0.048, 0.055, 0.050, 1)  # mâchoire / joues
+    ball((hc[0], hc[1] + 0.062, hc[2] - 0.008), 0.012, 0.022, 0.030, 1)  # arête du nez
+    ball((hc[0], hc[1] + 0.058, hc[2] - 0.052), 0.024, 0.020, 0.014, 1)  # menton
+    ball((hc[0] - 0.052, hc[1] + 0.005, hc[2] - 0.005), 0.012, 0.018, 0.022, 1)  # oreille G
+    ball((hc[0] + 0.052, hc[1] + 0.005, hc[2] - 0.005), 0.012, 0.018, 0.022, 1)  # oreille D
+    ball((hc[0], hc[1] - 0.030, hc[2] - 0.055), 0.028, 0.022, 0.030, 1)   # nuque
+    # cavités des yeux (deux petites sphères sombres en creux)
+    ball((hc[0] - 0.024, hc[1] + 0.048, hc[2] + 0.014), 0.013, 0.012, 0.010, 1)
+    ball((hc[0] + 0.024, hc[1] + 0.048, hc[2] + 0.014), 0.013, 0.012, 0.010, 1)
     if hood:
         ball((hc[0], hc[1] - 0.012, hc[2] + 0.012), 0.075, 0.085, 0.095, 0)
         tube([J['chest'], (0, -0.02, 0.80), (hc[0], hc[1] - 0.03, hc[2] + 0.01)],
@@ -187,12 +222,13 @@ def _human_mesh(name, H, pose, mats, rnd):
         hem = pose.get('hem', 0.03)
         rings = [(J['neck'][2] - 0.02, 0.075), (0.66, 0.115), (0.42, 0.150), (hem + 0.12, 0.185),
                  (hem, 0.205)]
-        n_s = 14
+        n_s = 26
         base = len(verts)
         for ri, (zz, rr) in enumerate(rings):
             for j in range(n_s):
                 a = 2 * math.pi * j / n_s
-                wob = 1.0 + 0.10 * math.sin(a * 5.0 + ri) + 0.06 * math.sin(a * 9.0 + ri * 2.0)
+                wob = (1.0 + 0.10 * math.sin(a * 5.0 + ri) + 0.06 * math.sin(a * 9.0 + ri * 2.0)
+                       + 0.035 * math.sin(a * 17.0 - ri * 1.7) + 0.025 * math.sin(a * 23.0 + ri * 3.1))
                 yy = J['chest'][1] - 0.02 + rr * math.sin(a) * wob * 0.72
                 verts.append((rr * math.cos(a) * wob * H, yy * H, zz * H))
         for ri in range(len(rings) - 1):
@@ -285,12 +321,24 @@ def build_humans(col):
         ('Humain_Berger', 'Berger', 1.76, (-6.4, -68.6), -0.35),
     ]
     objs = []
-    for name, pose_key, H, (x, y), rz in placements:
+    for idx, (name, pose_key, H, (x, y), rz) in enumerate(placements):
         mesh = _human_mesh(f"{name}_Mesh", H, poses[pose_key]['pose'], mats, rnd)
         ob = bpy.data.objects.new(name, mesh)
         ob.location = (x, y, terrain_height(x, y) - 0.04)
         ob.rotation_euler = (0.0, 0.0, rz)
         U.link_object(ob, col)
+        # vent organique sur les vêtements : modificateur Wave animé
+        wave = ob.modifiers.new("Vent_Tissu", 'WAVE')
+        wave.use_x = True
+        wave.use_y = False
+        wave.use_normal = True
+        wave.height = 0.010
+        wave.width = 0.25
+        wave.speed = 0.012 + 0.004 * idx
+        wave.narrowness = 1.3
+        wave.start_position_x = -1.0
+        wave.time_offset = -idx * 9
+        wave.falloff_radius = 0.9
         objs.append(ob)
 
     # ---- chien (silhouette basse près de l'enfant) ----------------------------
@@ -419,15 +467,19 @@ def build_camp(col):
 # ---------------------------------------------------------------------------
 def build_birds(col, count=14):
     rnd = random.Random(P.seed + 133)
-    mat = U.material_dark_bird() if hasattr(U, 'material_dark_bird') else None
     mat = U.new_material("Mat_Oiseau")
     p = U.principled_of(mat)
     p.inputs['Base Color'].default_value = (0.01, 0.01, 0.012, 1.0)
     p.inputs['Roughness'].default_value = 0.8
-    # oiseau en V : 2 ailes triangulaires + corps
-    verts = [(0, 0.22, 0), (0, -0.16, 0), (-0.62, -0.05, 0.10), (0.62, -0.05, 0.10),
-             (-0.30, -0.02, 0.04), (0.30, -0.02, 0.04), (0, -0.26, 0.02)]
-    faces = [(0, 1, 2), (0, 3, 1), (2, 1, 4), (3, 5, 1), (0, 4, 2), (0, 3, 5)]
+    # oiseau en V plus détaillé : ailes en 3 plis + corps fuselé + queue
+    verts = [(0, 0.22, 0), (0, -0.16, 0), (-0.30, -0.02, 0.04), (0.30, -0.02, 0.04),
+             (-0.62, -0.05, 0.10), (0.62, -0.05, 0.10),
+             (-0.48, -0.10, 0.070), (0.48, -0.10, 0.070),
+             (-0.80, -0.16, 0.055), (0.80, -0.16, 0.055),
+             (0, -0.26, 0.02), (0, 0.16, 0.035), (0, -0.20, -0.02)]
+    faces = [(0, 1, 2), (0, 3, 1), (2, 1, 4), (3, 5, 1), (0, 4, 2), (0, 3, 5),
+             (4, 1, 6), (5, 7, 1), (4, 6, 8), (5, 9, 7), (1, 10, 6), (1, 7, 10),
+             (0, 11, 2), (0, 3, 11), (2, 12, 1), (3, 1, 12)]
     mesh = bpy.data.meshes.new("Oiseau_Mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.update()
@@ -468,13 +520,101 @@ def build_birds(col, count=14):
 
 
 # ---------------------------------------------------------------------------
+#  CORBEAUX ET PAPILLONS NOCTURNES (vie organique autour de la crête)
+# ---------------------------------------------------------------------------
+def build_crows(col, count=6):
+    """Corbeaux posés sur les monolithes / pierres, avec hochements de tête."""
+    rnd = random.Random(P.seed + 144)
+    mat = U.new_material("Mat_Corbeau")
+    p = U.principled_of(mat)
+    p.inputs['Base Color'].default_value = (0.006, 0.006, 0.009, 1)
+    p.inputs['Roughness'].default_value = 0.62
+    p.inputs['Specular IOR Level'].default_value = 0.45
+    p.inputs['Anisotropic'].default_value = 0.3
+    verts, faces = [], []
+    # corps ovoïde, tête, bec, queue, pattes
+    _append_ellipsoid(verts, faces, (0, 0, 0.30), 0.055, 0.11, 0.06, segs=10, rings=6)
+    _append_ellipsoid(verts, faces, (0, 0.10, 0.38), 0.032, 0.035, 0.032, segs=8, rings=5)
+    _append_tube(verts, faces, [Vector((0, 0.13, 0.38)), Vector((0, 0.19, 0.375))], [0.010, 0.002], sides=5)
+    _append_tube(verts, faces, [Vector((0, -0.08, 0.30)), Vector((0, -0.19, 0.26))], [0.030, 0.004], sides=5)
+    for sx in (-0.015, 0.015):
+        _append_tube(verts, faces, [Vector((sx, 0, 0.25)), Vector((sx, 0.01, 0.0))], [0.005, 0.004], sides=4)
+    mesh = bpy.data.meshes.new("Corbeau_Mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    mesh.materials.append(mat)
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    objs = []
+    spots = [(11.6, -62.2), (12.6, -64.8), (-16.8, -60.5), (-18.2, -64.0),
+             (9.0, -69.5), (-12.0, -71.0)]
+    for i in range(min(count, len(spots))):
+        x, y = spots[i]
+        ob = bpy.data.objects.new(f"Corbeau_{i:02d}", mesh)
+        ob.location = (x, y, terrain_height(x, y) + rnd.uniform(0.0, 1.2))
+        ob.rotation_euler = (0, 0, rnd.uniform(0, 6.283))
+        s = rnd.uniform(0.9, 1.25)
+        ob.scale = (s, s, s)
+        U.link_object(ob, col)
+        # hochement de tête organique : rotation Y en rafales
+        for f in range(1, 601, 10):
+            burst = math.sin(f * 0.35 + i) ** 3
+            ob.rotation_euler = (burst * 0.25, 0, ob.rotation_euler[2])
+            ob.keyframe_insert('rotation_euler', frame=f)
+        objs.append(ob)
+    return objs
+
+
+def build_moths(col, count=26):
+    """Papillons nocturnes attirés par le feu et la lanterne (trajectoires en hélice)."""
+    rnd = random.Random(P.seed + 155)
+    mat = U.new_material("Mat_Papillon")
+    p = U.principled_of(mat)
+    p.inputs['Base Color'].default_value = (0.05, 0.035, 0.025, 1)
+    p.inputs['Roughness'].default_value = 0.7
+    p.inputs['Emission Color'].default_value = (1.0, 0.55, 0.25, 1)
+    p.inputs['Emission Strength'].default_value = 0.6
+    verts = [(-0.05, 0.0, 0.02), (0.05, 0.0, 0.02), (0.0, 0.06, 0.0), (0.0, -0.04, 0.0),
+             (-0.07, 0.02, -0.01), (0.07, 0.02, -0.01)]
+    faces = [(0, 2, 4), (2, 1, 5), (0, 3, 4), (3, 1, 5)]
+    mesh = bpy.data.meshes.new("Papillon_Mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    mesh.materials.append(mat)
+    objs = []
+    centres = [(-5.6, -64.9, terrain_height(-5.6, -64.9) + 0.8), (2.5, -65.2, terrain_height(2.5, -65.2) + 1.6)]
+    for i in range(count):
+        cx, cy, cz = centres[i % 2]
+        ob = bpy.data.objects.new(f"Papillon_{i:02d}", mesh)
+        U.link_object(ob, col)
+        r = rnd.uniform(0.2, 1.2)
+        phase = rnd.uniform(0, 6.283)
+        w = rnd.uniform(1.2, 3.0)
+        for f in range(1, 601, 4):
+            t = f / 24.0
+            ang = phase + t * w
+            x = cx + r * math.cos(ang * (1.0 + 0.3 * math.sin(t)))
+            y = cy + r * 0.7 * math.sin(ang)
+            z = cz + 0.25 * math.sin(t * 2.1 + phase) + 0.1 * r
+            ob.location = (x, y, z)
+            ob.rotation_euler = (0.2 * math.sin(t * 9 + phase), 0.4 * math.sin(t * 13 + phase), ang)
+            ob.keyframe_insert('location', frame=f)
+            ob.keyframe_insert('rotation_euler', frame=f)
+        objs.append(ob)
+    return objs
+
+
+# ---------------------------------------------------------------------------
 #  ENTRÉE DU SYSTÈME
 # ---------------------------------------------------------------------------
 def build_humans_system(col_humans, col_camp, col_oiseaux):
     humains = build_humans(col_humans)
     camp = build_camp(col_camp)
     oiseaux = build_birds(col_oiseaux)
+    corbeaux = build_crows(col_oiseaux)
+    papillons = build_moths(col_oiseaux)
     U.REGISTRY.setdefault('humains', {})['objets'] = humains
     U.REGISTRY['humains']['camp'] = camp
     U.REGISTRY['humains']['oiseaux'] = oiseaux
-    return {'humains': humains, 'camp': camp, 'oiseaux': oiseaux}
+    return {'humains': humains, 'camp': camp, 'oiseaux': oiseaux, 'corbeaux': corbeaux,
+            'papillons': papillons}

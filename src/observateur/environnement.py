@@ -220,6 +220,83 @@ def _mat_conifere():
     return mat
 
 
+def _mat_herbe():
+    """Touffes d'herbe : lames vert sombre, translucides sous la lumière rasante."""
+    mat = U.new_material("Mat_Herbe")
+    nt = mat.node_tree
+    p = U.principled_of(mat)
+    p.inputs['Roughness'].default_value = 0.75
+    p.inputs['Specular IOR Level'].default_value = 0.4
+    tc = U.node(nt, 'ShaderNodeTexCoord', (-800, 0))
+    n = U.noise_node(nt, scale=8.0, detail=3.0, roughness=0.6, loc=(-600, 0),
+                     vector=tc.outputs['Object'])
+    ramp = U.ramp_node(nt, [(0.25, (0.010, 0.030, 0.008, 1.0)), (0.6, (0.045, 0.075, 0.020, 1.0)),
+                           (0.9, (0.11, 0.13, 0.045, 1.0))], loc=(-380, 0),
+                      input_socket=n.outputs['Fac'])
+    nt.links.new(ramp.outputs[0], p.inputs['Base Color'])
+    # translucidité : la lumière traverse les lames
+    p.inputs['Subsurface Weight'].default_value = 0.05
+    p.inputs['Subsurface Radius'].default_value = (0.4, 0.6, 0.2)
+    p.inputs['Subsurface Scale'].default_value = 0.05
+    return mat
+
+
+def _make_grass_tuft_mesh(name, rnd, mat, blades=9, h=0.55):
+    """Touffe de lames courbées (triangles fins) pour le premier plan."""
+    verts, faces = [], []
+    for _ in range(blades):
+        a = rnd.uniform(0, 6.283)
+        lean = rnd.uniform(0.15, 0.6)
+        hh = h * rnd.uniform(0.55, 1.25)
+        w = rnd.uniform(0.018, 0.035)
+        bx, by = rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05)
+        base = len(verts)
+        steps = 4
+        for k in range(steps + 1):
+            t = k / steps
+            spread = lean * (t ** 1.6) * hh
+            zz = hh * t
+            xx = bx + math.cos(a) * spread
+            yy = by + math.sin(a) * spread
+            ww = w * (1.0 - t * 0.92)
+            verts.append((xx - math.sin(a) * ww, yy + math.cos(a) * ww, zz))
+            verts.append((xx + math.sin(a) * ww, yy - math.cos(a) * ww, zz))
+        for k in range(steps):
+            i = base + k * 2
+            faces.append((i, i + 1, i + 3, i + 2))
+    obj = U.new_mesh_object(name, verts, faces, None, materials=[mat], smooth=True)
+    return obj
+
+
+def build_foreground_grass(col, count=220):
+    """Dense tapis d'herbe devant la caméra : donne de la profondeur au premier plan."""
+    rnd = random.Random(P.seed + 777)
+    mat = _mat_herbe()
+    meshes = []
+    for i in range(6):
+        ob = _make_grass_tuft_mesh(f"Herbe_Mesh_{i}", rnd, mat, blades=rnd.randint(7, 13),
+                                  h=rnd.uniform(0.35, 0.75))
+        meshes.append(ob.data)
+        bpy.data.objects.remove(ob)
+    objs = []
+    for i in range(count):
+        # bords gauche/droit et avant de la crête (zone visible hors des humains)
+        side = rnd.choice((-1, 1))
+        x = side * rnd.uniform(1.5, 30.0)
+        y = rnd.uniform(-95.0, -45.0)
+        if abs(x) < 8.5 and abs(y + 67.0) < 8.0:
+            continue
+        z = terrain_height(x, y)
+        s = rnd.uniform(0.7, 1.8)
+        ob = bpy.data.objects.new(f"Herbe_{i:03d}", rnd.choice(meshes))
+        ob.location = (x, y, z - 0.02)
+        ob.rotation_euler = (0, 0, rnd.uniform(0, 6.283))
+        ob.scale = (s, s, s * rnd.uniform(0.8, 1.3))
+        U.link_object(ob, col)
+        objs.append(ob)
+    return objs
+
+
 def _mat_village():
     mat = U.new_material("Mat_Village_Murs")
     nt = mat.node_tree
@@ -487,6 +564,57 @@ def build_dead_trees(col):
 # ---------------------------------------------------------------------------
 #  MONOLITHES
 # ---------------------------------------------------------------------------
+def build_well_and_ruins(col, col_ruines):
+    """Puits de pierre sur la crête + ruines d'un mur ancien dans la vallée."""
+    rnd = random.Random(P.seed + 909)
+    mat = bpy.data.materials.get("Mat_Monolithe") or _mat_monolithe()
+    objs = []
+    # ---- puits : assise de pierres empilées + margelle + eau sombre ----------
+    wx, wy = 10.2, -63.6
+    wz = terrain_height(wx, wy)
+    for ring in range(4):
+        zz = wz + ring * 0.32
+        n = 10
+        r0 = 0.85 - ring * 0.02
+        for i in range(n):
+            a = 2 * math.pi * i / n + ring * 0.31
+            cx = wx + r0 * math.cos(a)
+            cy = wy + r0 * math.sin(a)
+            s = rnd.uniform(0.13, 0.21)
+            vb = [(cx - s, cy - s * 0.7, zz), (cx + s, cy - s * 0.7, zz),
+                  (cx + s, cy + s * 0.7, zz), (cx - s, cy + s * 0.7, zz),
+                  (cx - s * 0.8, cy - s * 0.55, zz + 0.26), (cx + s * 0.8, cy - s * 0.55, zz + 0.26),
+                  (cx + s * 0.8, cy + s * 0.55, zz + 0.26), (cx - s * 0.8, cy + s * 0.55, zz + 0.26)]
+            fb = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+            objs.append(U.new_mesh_object(f"Puits_Pierre_{ring}_{i}", vb, fb, col, materials=[mat],
+                                          smooth=False))
+    # eau du puits (noire, réfléchissante)
+    eau = U.new_material("Mat_Puits_Eau")
+    pp = U.principled_of(eau)
+    pp.inputs['Base Color'].default_value = (0.002, 0.004, 0.005, 1)
+    pp.inputs['Roughness'].default_value = 0.03
+    pp.inputs['IOR'].default_value = 1.33
+    v_eau, f_eau = [], []
+    _append_ellipsoid(v_eau, f_eau, (wx, wy, wz + 0.05), 0.72, 0.72, 0.02, segs=20, rings=4)
+    objs.append(U.new_mesh_object("Puits_Eau", v_eau, f_eau, col, materials=[eau], smooth=True))
+    # ---- ruines : arcades d'un mur ancien ------------------------------------
+    rx, ry = -120.0, 330.0
+    for k in range(4):
+        x = rx + k * 7.0
+        z = terrain_height(x, ry)
+        h = 5.0 + rnd.uniform(-1.2, 1.8)
+        w = 1.6
+        vb = [(-w / 2, -0.8, 0), (w / 2, -0.8, 0), (w / 2, 0.8, 0), (-w / 2, 0.8, 0),
+              (-w / 2 * 0.8, -0.6, h), (w / 2 * 0.8, -0.6, h), (w / 2 * 0.8, 0.6, h),
+              (-w / 2 * 0.8, 0.6, h)]
+        fb = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        ob = U.new_mesh_object(f"Ruine_Pilier_{k}", vb, fb, col_ruines, materials=[mat], smooth=False)
+        ob.location = (x, ry, z - 0.2)
+        ob.rotation_euler = (rnd.uniform(-0.03, 0.03), rnd.uniform(-0.03, 0.03), rnd.uniform(-0.2, 0.2))
+        objs.append(ob)
+    return objs
+
+
 def build_monoliths(col):
     rnd = random.Random(P.seed + 55)
     mat = _mat_monolithe()
@@ -565,7 +693,7 @@ def _make_conifer_mesh(name, rnd, mat, height=16.0):
     return obj
 
 
-def build_forest(col, count=520):
+def build_forest(col, count=900):
     rnd = random.Random(P.seed + 66)
     mat = _mat_conifere()
     meshes = []
@@ -691,13 +819,16 @@ def build_village(col):
 # ---------------------------------------------------------------------------
 def build_environment(col_terrain, col_eau, col_rochers, col_foret, col_village, col_ruines):
     terrain = build_terrain(col_terrain)
+    herbe = build_foreground_grass(col_terrain)
     eau = build_water(col_eau)
     rochers = build_rocks(col_rochers)
     arbres_morts = build_dead_trees(col_rochers)
     monolithes = build_monoliths(col_ruines)
+    ruines = build_well_and_ruins(col_ruines, col_ruines)
     foret = build_forest(col_foret)
     village = build_village(col_village)
     return {
         'terrain': terrain, 'eau': eau, 'rochers': rochers, 'arbres_morts': arbres_morts,
-        'monolithes': monolithes, 'foret': foret, 'village': village,
+        'monolithes': monolithes, 'foret': foret, 'village': village, 'herbe': herbe,
+        'ruines': ruines,
     }

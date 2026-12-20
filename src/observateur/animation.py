@@ -325,5 +325,8 @@ def animate_all(scene):
     animate_fissure()
     animate_eye()
     animate_lights_and_misc()
+    # micro-mouvements organiques (respiration, clignements, vent, vacillements)
+    from . import organique
+    organique.apply_all()
     scene.frame_set(P.frame_start)
     return True
