@@ -52,6 +52,8 @@ def main():
             ob = bpy.data.objects.get(name)
             if ob is not None:
                 ob.hide_render = not show
+    if a.get("denoise", "1") in ("0", "false", "False"):
+        scene.cycles.use_denoising = False
     start = int(a.get("start", scene.frame_start))
     end = int(a.get("end", scene.frame_end))
     step = int(a.get("step", 1))
