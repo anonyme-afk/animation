@@ -403,7 +403,7 @@ def build_fissure(col_rig, col_details):
     mat_eclair, v_eclair = _mat_eclairs()
     mat_tent, v_tent, v_tt = _mat_plasma("Mat_Fissure_Tentacule", "Fissure_Tentacule_Emission",
                                          0.75, emission_color=(0.55, 0.25, 1.0))
-    mat_eclat, v_eclat = _mat_plasma("Mat_Fissure_Eclat_Plasma", "Fissure_Eclat_Emission", 1.1)
+    mat_eclat, v_eclat, v_te = _mat_plasma("Mat_Fissure_Eclat_Plasma", "Fissure_Eclat_Emission", 1.1)
 
     # ---- contour & lèvres ----------------------------------------------------
     outline = _make_outline(P.fissure_largeur, P.fissure_hauteur, rnd)
