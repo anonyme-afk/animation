@@ -241,8 +241,8 @@ def build_world(scene):
                        image=hdri_night or images["Ciel_Nuit"])
     # Rotation de l'HDRI : place le soleil de l'image derrière la caméra, et
     # atténue son intensité pour une ambiance maîtrisée (pas d'éblouissement).
-    hdri_rot = U.node(nt, 'ShaderNodeMapping', (-1100, 40),
-                      rotation=(0.0, 0.0, math.radians(P.hdri_rotation_deg)), label="HDRI_Mapping")
+    hdri_rot = U.node(nt, 'ShaderNodeMapping', (-1100, 40), label="HDRI_Mapping")
+    hdri_rot.inputs['Rotation'].default_value = (0.0, 0.0, math.radians(P.hdri_rotation_deg))
     nt.links.new(tc.outputs['Generated'], hdri_rot.inputs['Vector'])
     nt.links.new(hdri_rot.outputs[0], env_day.inputs['Vector'])
     nt.links.new(hdri_rot.outputs[0], env_night.inputs['Vector'])
