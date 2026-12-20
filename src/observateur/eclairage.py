@@ -218,7 +218,7 @@ def build_lighting(col_lights, col_rays):
     # ---- lumière dédiée à l'Œil (placée devant lui, éclaire iris + cornée) ------
     eye = Vector(P.oeil_centre)
     oeil_key = _add_light("Oeil_Key", 'SPOT', (eye.x - 60.0, eye.y - 1250.0, eye.z + 220.0),
-                          col_lights, energy=0.0, color=(0.92, 0.88, 1.0), target=tuple(eye),
+                          col_lights, energy=0.0, color=(1.0, 0.90, 0.80), target=tuple(eye),
                           size=45.0, spot_size=math.radians(22.0), blend=0.65)
     handles['oeil_key'] = oeil_key
 

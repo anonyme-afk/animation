@@ -260,8 +260,8 @@ def _mat_cornee():
     p.inputs['Roughness'].default_value = 0.006
     p.inputs['IOR'].default_value = 1.376
     p.inputs['Transmission Weight'].default_value = 1.0
-    p.inputs['Specular IOR Level'].default_value = 0.6
-    p.inputs['Coat Weight'].default_value = 0.15
+    p.inputs['Specular IOR Level'].default_value = 0.35
+    p.inputs['Coat Weight'].default_value = 0.08
     p.inputs['Coat Roughness'].default_value = 0.01
     mat.use_backface_culling = False
     return mat
