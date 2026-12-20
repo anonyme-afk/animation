@@ -38,9 +38,9 @@ def build_compositing(scene):
     bloom = _comp_node(ng, 'CompositorNodeGlare', (-900, 0))
     bloom.inputs['Type'].default_value = 'Bloom'
     bloom.inputs['Quality'].default_value = 'High'
-    bloom.inputs['Threshold'].default_value = 1.45
+    bloom.inputs['Threshold'].default_value = 1.30
     bloom.inputs['Smoothness'].default_value = 0.35
-    bloom.inputs['Strength'].default_value = 0.22
+    bloom.inputs['Strength'].default_value = 0.26
     bloom.inputs['Saturation'].default_value = 1.0
     bloom.inputs['Size'].default_value = 0.50
     bloom.inputs['Clamp'].default_value = True

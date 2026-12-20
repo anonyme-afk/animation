@@ -161,6 +161,8 @@ def _make_sky(day=True):
             img[..., 0] += star * gain * 0.9
             img[..., 1] += star * gain * 0.95
             img[..., 2] += star * gain * 1.1
+    if not day:
+        img = img * 1.5
     return np.clip(img, 0.0, 4.0)
 
 

@@ -33,20 +33,20 @@ P = SimpleNamespace(
     # Fissure surnaturelle dans le ciel (plan incliné face caméra)
     fissure_centre=(0.0, 3600.0, 1100.0),
     fissure_tilt_deg=7.0,
-    fissure_largeur=2250.0,     # étendue horizontale de la déchirure
-    fissure_hauteur=820.0,      # ouverture verticale maximale
+    fissure_largeur=2350.0,     # étendue horizontale de la déchirure
+    fissure_hauteur=920.0,      # ouverture verticale maximale
     fissure_profondeur=90.0,    # épaisseur 3D des lèvres
 
     # Œil colossal, situé AU-DELÀ de la fissure
     oeil_centre=(0.0, 4650.0, 1100.0),
-    oeil_rayon=560.0,
+    oeil_rayon=640.0,
     oeil_y_debut=5200.0,        # position Y avant apparition
     oeil_scale_debut=0.80,
 
     # Voile de nébuleuse « au-delà »
     nebu_centre=(0.0, 5480.0, 1100.0),
-    nebu_largeur=2900.0,
-    nebu_hauteur=1300.0,
+    nebu_largeur=3100.0,
+    nebu_hauteur=1450.0,
 
     # Crête et personnages (premier plan)
     crete_y=-68.0,
@@ -89,12 +89,12 @@ TIMELINE = {
                     (360, 1.00), (600, 1.00)],
     "ouverture":   [(1, 0.00), (196, 0.00), (222, 0.16), (258, 0.55), (300, 0.88),
                     (340, 1.00), (600, 1.00)],
-    "fissure_em": [(1, 0.0), (202, 0.0), (226, 0.5), (262, 1.6), (310, 2.6),
-                    (380, 3.4), (460, 3.0), (530, 3.8), (600, 3.4)],
-    "eclairs": [(1, 0.0), (215, 0.0), (240, 1.4), (300, 2.2), (420, 2.6), (600, 2.4)],
+    "fissure_em": [(1, 0.0), (202, 0.0), (226, 0.8), (262, 2.6), (310, 4.2),
+                    (380, 5.5), (460, 4.8), (530, 6.0), (600, 5.5)],
+    "eclairs": [(1, 0.0), (215, 0.0), (240, 2.2), (300, 3.4), (420, 4.0), (600, 3.6)],
     "nebuleuse": [(1, 0.0), (230, 0.0), (290, 0.08), (360, 0.16), (460, 0.22), (600, 0.20)],
-    "iris_lueur": [(1, 0.0), (330, 0.0), (372, 0.5), (420, 1.5), (470, 2.4),
-                    (520, 3.1), (560, 2.5), (600, 2.8)],
+    "iris_lueur": [(1, 0.0), (330, 0.0), (372, 0.8), (420, 2.3), (470, 3.7),
+                    (520, 4.7), (560, 3.9), (600, 4.3)],
     "paupieres":   [(1, 0.0), (336, 0.0), (366, 0.08), (400, 0.42), (432, 0.86),
                     (452, 1.0), (600, 1.0)],
     "pupille":     [(1, 1.35), (340, 1.35), (410, 1.28), (458, 0.92), (505, 0.80),
@@ -113,7 +113,7 @@ TIMELINE = {
     "village":     [(1, 1.0), (165, 1.0), (215, 0.45), (262, 0.05), (300, 0.0), (600, 0.0)],
     "fog":         [(1, 0.55), (160, 0.75), (260, 1.0), (400, 1.25), (600, 1.35)],
     "iris_pulse":  [(1, 0.0), (420, 0.0), (470, 1.0), (520, 0.35), (560, 0.85), (600, 0.5)],
-    "compo_expo": [(1, 0.30), (120, 0.26), (230, 0.14), (320, 0.10), (460, 0.14), (600, 0.16)],
+    "compo_expo": [(1, 0.32), (120, 0.28), (230, 0.18), (320, 0.16), (460, 0.22), (600, 0.24)],
 }
 
 # ---------------------------------------------------------------------------
