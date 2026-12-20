@@ -74,10 +74,15 @@ def setup_render(scene, preset="final_still", res_x=None, res_y=None, res_percen
     scene.render.image_settings.compression = 30
     scene.render.film_transparent = False
 
-    # volumes désactivables (preset animation)
-    vols = U.REGISTRY.get('volumes', {})
-    for v in vols.values():
-        v['objet'].hide_render = not q['volumes']
+    # volumes désactivables (preset animation) — fonctionne aussi après
+    # rechargement du .blend (REGISTRY vide) grâce aux noms d'objets
+    show_vol = q['volumes']
+    for v in U.REGISTRY.get('volumes', {}).values():
+        v['objet'].hide_render = not show_vol
+    for name in ('Vol_Nuages_Principaux', 'Vol_Halo_Fissure', 'Vol_Brume_Vallée'):
+        ob = bpy.data.objects.get(name)
+        if ob is not None:
+            ob.hide_render = not show_vol
 
     scene['preset_actif'] = preset
     return q
