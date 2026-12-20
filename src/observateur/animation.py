@@ -60,7 +60,7 @@ def animate_sky():
     # halo solaire : s'éteint avec l'assombrissement
     U.key_sequence(sky['SunGlow'].outputs[0],
                    [(f, max(0.0, 1.0 - d * 1.15)) for f, d in _tl('darkness')])
-    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.035))
+    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.08))
     if sky.get('Stars') is not None:
         U.key_sequence(sky['Stars'].outputs[0],
                        [(f, min(1.0, d * d * 0.85)) for f, d in _tl('darkness')])
@@ -80,7 +80,7 @@ def animate_sky():
     vh = vols.get('Vol_Halo_Fissure')
     if vh:
         U.key_sequence(vh['Temps'].outputs[0], _linear('t', 0.0, 5.0))
-        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 10.0))
+        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 3.6))
     vf = vols.get('Vol_Brume_Vallée')
     if vf:
         U.key_sequence(vf['Temps'].outputs[0], _linear('t', 0.0, 1.4))
@@ -237,7 +237,7 @@ def animate_lights_and_misc():
     if 'oeil_key' in L:
         ok = L['oeil_key'].data
         for frame, v in [(1, 0.0), (300, 0.0), (340, 0.25), (380, 0.65), (430, 1.0), (600, 1.0)]:
-            ok.energy = 1.6e5 * v
+            ok.energy = 2.0e5 * v
             ok.keyframe_insert('energy', frame=frame)
         U.set_interpolation(ok, interp='BEZIER', handle='AUTO_CLAMPED')
 

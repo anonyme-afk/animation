@@ -109,7 +109,7 @@ def _mat_rayon():
     col_in = U.node(nt, 'ShaderNodeRGB', (100, -200), label="Couleur_Rayon")
     col_in.outputs[0].default_value = (0.70, 0.50, 1.0, 1.0)
     nt.links.new(col_in.outputs[0], em.inputs['Color'])
-    em.inputs['Strength'].default_value = 1.3
+    em.inputs['Strength'].default_value = 1.0
     mat.use_backface_culling = False
     return mat, {'Temps_Rayons': v_time, 'Rayons_Lueur': v_lueur, 'couleur': col_in}
 

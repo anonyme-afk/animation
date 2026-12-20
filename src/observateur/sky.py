@@ -139,8 +139,8 @@ def build_cloud_volumes(col):
     # u = mx (aligné X), v = mz + (centre_z - fissure_z) ; w = my
     fz = P.fissure_centre[2] - centre[2]
     v_shift = U.math_node(nt, 'ADD', mz, fz, loc=(-760, -880))
-    u_div = U.math_node(nt, 'DIVIDE', mx, 1120.0, loc=(-580, -820))
-    v_div = U.math_node(nt, 'DIVIDE', v_shift.outputs[0], 400.0, loc=(-580, -920))
+    u_div = U.math_node(nt, 'DIVIDE', mx, 1190.0, loc=(-580, -820))
+    v_div = U.math_node(nt, 'DIVIDE', v_shift.outputs[0], 480.0, loc=(-580, -920))
     u2 = U.math_node(nt, 'MULTIPLY', u_div.outputs[0], u_div.outputs[0], loc=(-400, -820))
     v2 = U.math_node(nt, 'MULTIPLY', v_div.outputs[0], v_div.outputs[0], loc=(-400, -920))
     g0 = U.math_node(nt, 'ADD', u2.outputs[0], v2.outputs[0], loc=(-220, -870))

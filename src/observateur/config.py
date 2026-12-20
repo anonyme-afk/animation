@@ -33,13 +33,13 @@ P = SimpleNamespace(
     # Fissure surnaturelle dans le ciel (plan incliné face caméra)
     fissure_centre=(0.0, 3600.0, 1100.0),
     fissure_tilt_deg=7.0,
-    fissure_largeur=2150.0,     # étendue horizontale de la déchirure
-    fissure_hauteur=660.0,      # ouverture verticale maximale
+    fissure_largeur=2250.0,     # étendue horizontale de la déchirure
+    fissure_hauteur=820.0,      # ouverture verticale maximale
     fissure_profondeur=90.0,    # épaisseur 3D des lèvres
 
     # Œil colossal, situé AU-DELÀ de la fissure
     oeil_centre=(0.0, 4650.0, 1100.0),
-    oeil_rayon=470.0,
+    oeil_rayon=560.0,
     oeil_y_debut=5200.0,        # position Y avant apparition
     oeil_scale_debut=0.80,
 
@@ -89,12 +89,12 @@ TIMELINE = {
                     (360, 1.00), (600, 1.00)],
     "ouverture":   [(1, 0.00), (196, 0.00), (222, 0.16), (258, 0.55), (300, 0.88),
                     (340, 1.00), (600, 1.00)],
-    "fissure_em": [(1, 0.0), (202, 0.0), (226, 1.2), (262, 4.0), (310, 7.0),
-                    (380, 9.5), (460, 8.5), (530, 10.5), (600, 9.5)],
-    "eclairs": [(1, 0.0), (215, 0.0), (240, 3.0), (300, 5.0), (420, 6.0), (600, 5.5)],
+    "fissure_em": [(1, 0.0), (202, 0.0), (226, 0.5), (262, 1.6), (310, 2.6),
+                    (380, 3.4), (460, 3.0), (530, 3.8), (600, 3.4)],
+    "eclairs": [(1, 0.0), (215, 0.0), (240, 1.4), (300, 2.2), (420, 2.6), (600, 2.4)],
     "nebuleuse": [(1, 0.0), (230, 0.0), (290, 0.08), (360, 0.16), (460, 0.22), (600, 0.20)],
-    "iris_lueur": [(1, 0.0), (330, 0.0), (372, 0.35), (420, 1.1), (470, 1.8),
-                    (520, 2.3), (560, 1.9), (600, 2.1)],
+    "iris_lueur": [(1, 0.0), (330, 0.0), (372, 0.5), (420, 1.5), (470, 2.4),
+                    (520, 3.1), (560, 2.5), (600, 2.8)],
     "paupieres":   [(1, 0.0), (336, 0.0), (366, 0.08), (400, 0.42), (432, 0.86),
                     (452, 1.0), (600, 1.0)],
     "pupille":     [(1, 1.35), (340, 1.35), (410, 1.28), (458, 0.92), (505, 0.80),
