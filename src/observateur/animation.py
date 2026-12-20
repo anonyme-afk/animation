@@ -53,14 +53,17 @@ def _linear(name, v0, v1):
 def animate_sky():
     sky = U.REGISTRY['sky']
     U.key_sequence(sky['Darkness'].outputs[0], _tl('darkness'))
-    U.key_sequence(sky['Storm'].outputs[0], _tl('storm'))
-    U.key_sequence(sky['Temps'].outputs[0], _linear('temps', 0.0, 3.2))
+    if sky.get('Storm') is not None:
+        U.key_sequence(sky['Storm'].outputs[0], _tl('storm'))
+    if sky.get('Temps') is not None:
+        U.key_sequence(sky['Temps'].outputs[0], _linear('temps', 0.0, 3.2))
     # halo solaire : s'éteint avec l'assombrissement
     U.key_sequence(sky['SunGlow'].outputs[0],
                    [(f, max(0.0, 1.0 - d * 1.15)) for f, d in _tl('darkness')])
     U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.010))
-    U.key_sequence(sky['Stars'].outputs[0],
-                   [(f, min(1.0, d * d * 0.85)) for f, d in _tl('darkness')])
+    if sky.get('Stars') is not None:
+        U.key_sequence(sky['Stars'].outputs[0],
+                       [(f, min(1.0, d * d * 0.85)) for f, d in _tl('darkness')])
     U.key_sequence(sky['SkyStrength'].outputs[0],
                    [(f, 1.0 - 0.38 * d) for f, d in _tl('darkness')])
 
@@ -148,12 +151,17 @@ def animate_eye():
     cx, cy, cz = P.oeil_centre
 
     # --- apparition : l'œil avance depuis la profondeur et grandit -------------
-    for frame in (1, 292, 318, 370, 425, 462, 600):
+    for frame in (1, 288, 292, 318, 370, 425, 462, 600):
         p = _interp('oeil_avance', frame)
         ps = p * p * (3 - 2 * p)
-        rig.location = (cx, U.lerp(P.oeil_y_debut, cy, ps), cz)
-        s = U.lerp(P.oeil_scale_debut, 1.0, ps)
-        rig.scale = (s, s, s)
+        if p <= 0.0:
+            # œil absent (réduit à néant derrière les nuages) avant son apparition
+            rig.location = (cx, cy + 1400.0, cz)
+            rig.scale = (0.001, 0.001, 0.001)
+        else:
+            rig.location = (cx, U.lerp(P.oeil_y_debut, cy, ps), cz)
+            s = U.lerp(0.06, 1.0, ps)
+            rig.scale = (s, s, s)
         rig.keyframe_insert('location', frame=frame)
         rig.keyframe_insert('scale', frame=frame)
     U.set_interpolation(rig, interp='BEZIER', handle='AUTO_CLAMPED')

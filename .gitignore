@@ -8,3 +8,4 @@ outputs/tmp/
 .DS_Store
 outputs/tests/
 outputs/stills/test_*.png
+assets/*.exr

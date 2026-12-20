@@ -58,7 +58,7 @@ P = SimpleNamespace(
     volume_nuages_taille=(7200.0, 2300.0, 980.0),
 
     # Direction du soleil (vecteur pointant VERS le soleil)
-    soleil_direction=(-0.55, 0.62, 0.30),
+    soleil_direction=(-0.70, -0.22, 0.34),
 )
 
 # ---------------------------------------------------------------------------
