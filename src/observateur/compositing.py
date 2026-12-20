@@ -40,7 +40,7 @@ def build_compositing(scene):
     bloom.inputs['Quality'].default_value = 'High'
     bloom.inputs['Threshold'].default_value = 1.55
     bloom.inputs['Smoothness'].default_value = 0.35
-    bloom.inputs['Strength'].default_value = 0.18
+    bloom.inputs['Strength'].default_value = 0.12
     bloom.inputs['Saturation'].default_value = 1.0
     bloom.inputs['Size'].default_value = 0.55
     bloom.inputs['Clamp'].default_value = True

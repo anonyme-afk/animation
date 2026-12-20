@@ -105,7 +105,7 @@ def _mat_iris():
     p.inputs['Coat Weight'].default_value = 0.25
     p.inputs['Coat Roughness'].default_value = 0.08
 
-    R_iris = P.oeil_rayon * 0.62
+    R_iris = P.oeil_rayon * 0.66
 
     tc = U.node(nt, 'ShaderNodeTexCoord', (-2200, 0))
     sep = U.node(nt, 'ShaderNodeSeparateXYZ', (-2000, 0))
@@ -337,7 +337,7 @@ def _cap_mesh(name, R, r_max, n_theta, n_r, y_func, col, mat, parent, relief_fn=
 
 def _iris_relief(rr, th, R):
     """Relief radial de l'iris : fibres, cryptes, collerette (unités mètres)."""
-    rn = rr / (R * 0.62)
+    rn = rr / (R * 0.66)
     if rn < 0.04 or rn > 0.995:
         return 0.0
     env = math.sin(math.pi * min(1.0, max(0.0, (rn - 0.04) / 0.955))) ** 0.55
@@ -496,7 +496,7 @@ def build_eye(col_rig, col_details):
     for i in range(n_th):
         th = 2.0 * math.pi * i / n_th
         for j in range(n_rr + 1):
-            rr = U.lerp(R * 0.585, R * 0.70, j / n_rr)
+            rr = U.lerp(R * 0.625, R * 0.735, j / n_rr)
             bump = 0.018 * R * math.sin(math.pi * j / n_rr) ** 0.8
             bump += 0.012 * R * U.fbm(math.cos(th) * 4.0, math.sin(th) * 4.0, j * 0.6, 3)
             x, z = rr * math.cos(th), rr * math.sin(th)
