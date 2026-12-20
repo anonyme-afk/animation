@@ -60,11 +60,13 @@ def main():
         outdir = os.path.join(ROOT, outdir)
     os.makedirs(outdir, exist_ok=True)
     skip_existing = a.get("overwrite", "0") not in ("1", "true")
+    renumber = a.get("renumber", "1") not in ("0", "false")
     scene.render.image_settings.file_format = 'PNG'
     t_all = time.time()
     done = 0
-    for f in range(start, end + 1, step):
-        path = os.path.join(outdir, f"f_{f:04d}.png")
+    for idx, f in enumerate(range(start, end + 1, step), start=1):
+        fname = f"f_{idx:04d}.png" if renumber else f"f_{f:04d}.png"
+        path = os.path.join(outdir, fname)
         if skip_existing and os.path.exists(path) and os.path.getsize(path) > 1000:
             continue
         scene.frame_set(f)
@@ -72,7 +74,8 @@ def main():
         t = time.time()
         bpy.ops.render.render(write_still=True)
         done += 1
-        print(f"ANIM_FRAME {f} time={time.time() - t:.1f}s total={time.time() - t_all:.0f}s", flush=True)
+        print(f"ANIM_FRAME {f} ({fname}) time={time.time() - t:.1f}s total={time.time() - t_all:.0f}s",
+              flush=True)
     print(f"ANIM_DONE frames={done} elapsed={time.time() - t_all:.0f}s outdir={outdir}", flush=True)
 
 
