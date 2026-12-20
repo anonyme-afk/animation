@@ -109,7 +109,7 @@ def _mat_rayon():
     col_in = U.node(nt, 'ShaderNodeRGB', (100, -200), label="Couleur_Rayon")
     col_in.outputs[0].default_value = (0.70, 0.50, 1.0, 1.0)
     nt.links.new(col_in.outputs[0], em.inputs['Color'])
-    em.inputs['Strength'].default_value = 2.4
+    em.inputs['Strength'].default_value = 1.8
     mat.use_backface_culling = False
     return mat, {'Temps_Rayons': v_time, 'Rayons_Lueur': v_lueur, 'couleur': col_in}
 
@@ -215,8 +215,14 @@ def build_lighting(col_lights, col_rays):
     handles['area_violette'] = area_v
     handles['area_cyan'] = area_c
 
-    # ---- projecteur de l'Œil (regard) ------------------------------------------
+    # ---- lumière dédiée à l'Œil (placée devant lui, éclaire iris + cornée) ------
     eye = Vector(P.oeil_centre)
+    oeil_key = _add_light("Oeil_Key", 'SPOT', (eye.x - 60.0, eye.y - 1250.0, eye.z + 220.0),
+                          col_lights, energy=0.0, color=(0.92, 0.88, 1.0), target=tuple(eye),
+                          size=45.0, spot_size=math.radians(22.0), blend=0.65)
+    handles['oeil_key'] = oeil_key
+
+    # ---- projecteur de l'Œil (regard) ------------------------------------------
     spot = _add_light("Oeil_Projecteur", 'SPOT', (eye.x, eye.y - 420.0, eye.z - 80.0), col_lights,
                       energy=0.0, color=(1.0, 0.86, 0.72), target=(0.0, -68.0, 12.0),
                       size=30.0, spot_size=math.radians(9.5), blend=0.55)

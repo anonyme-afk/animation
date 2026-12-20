@@ -38,11 +38,11 @@ def build_compositing(scene):
     bloom = _comp_node(ng, 'CompositorNodeGlare', (-900, 0))
     bloom.inputs['Type'].default_value = 'Bloom'
     bloom.inputs['Quality'].default_value = 'High'
-    bloom.inputs['Threshold'].default_value = 0.85
+    bloom.inputs['Threshold'].default_value = 1.15
     bloom.inputs['Smoothness'].default_value = 0.35
-    bloom.inputs['Strength'].default_value = 0.52
+    bloom.inputs['Strength'].default_value = 0.30
     bloom.inputs['Saturation'].default_value = 1.0
-    bloom.inputs['Size'].default_value = 0.72
+    bloom.inputs['Size'].default_value = 0.55
     bloom.inputs['Clamp'].default_value = True
     bloom.inputs['Maximum'].default_value = 60.0
     ng.links.new(rl.outputs['Image'], bloom.inputs['Image'])
@@ -51,9 +51,9 @@ def build_compositing(scene):
     streaks = _comp_node(ng, 'CompositorNodeGlare', (-620, 0))
     streaks.inputs['Type'].default_value = 'Streaks'
     streaks.inputs['Quality'].default_value = 'Medium'
-    streaks.inputs['Threshold'].default_value = 3.2
+    streaks.inputs['Threshold'].default_value = 2.8
     streaks.inputs['Smoothness'].default_value = 0.25
-    streaks.inputs['Strength'].default_value = 0.16
+    streaks.inputs['Strength'].default_value = 0.10
     streaks.inputs['Streaks'].default_value = 2
     streaks.inputs['Streaks Angle'].default_value = 0.0
     streaks.inputs['Iterations'].default_value = 4

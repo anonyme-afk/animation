@@ -333,12 +333,12 @@ def build_nebula_veil(col):
     nt.links.new(tw.outputs[0], fil.inputs['W'])
 
     neb_ramp = U.ramp_node(nt, [
-        (0.30, (0.004, 0.002, 0.012, 1.0)),
-        (0.48, (0.055, 0.012, 0.12, 1.0)),
-        (0.60, (0.30, 0.05, 0.42, 1.0)),
-        (0.70, (0.55, 0.18, 0.72, 1.0)),
-        (0.82, (0.25, 0.42, 0.95, 1.0)),
-        (0.93, (0.85, 0.85, 1.0, 1.0)),
+        (0.30, (0.003, 0.002, 0.008, 1.0)),
+        (0.48, (0.030, 0.008, 0.070, 1.0)),
+        (0.60, (0.120, 0.022, 0.200, 1.0)),
+        (0.72, (0.240, 0.060, 0.340, 1.0)),
+        (0.86, (0.110, 0.180, 0.480, 1.0)),
+        (0.95, (0.420, 0.400, 0.620, 1.0)),
     ], loc=(-360, 80), input_socket=swirl.outputs['Fac'])
     fil_ramp = U.ramp_node(nt, [(0.45, (0, 0, 0, 1)), (0.75, (1, 1, 1, 1))], loc=(-360, -200),
                            input_socket=fil.outputs['Fac'])
@@ -348,7 +348,7 @@ def build_nebula_veil(col):
     star_map = U.mapping_node(nt, tc.outputs['Object'], scale=(0.09, 0.09, 0.09), loc=(-1000, -640))
     st = U.noise_node(nt, scale=1.0, detail=0.0, roughness=0.0, dims='3D', loc=(-800, -640),
                       vector=star_map.outputs[0])
-    st_ramp = U.ramp_node(nt, [(0.775, (0, 0, 0, 1)), (0.81, (1, 1, 1, 1))], loc=(-600, -640),
+    st_ramp = U.ramp_node(nt, [(0.79, (0, 0, 0, 1)), (0.83, (0.55, 0.55, 0.7, 1))], loc=(-600, -640),
                           input_socket=st.outputs['Fac'])
     st_mix = U.mix_color(nt, 1.0, fil_mix.outputs[2], st_ramp.outputs[0], blend='ADD',
                          loc=(80, 0))

@@ -60,7 +60,7 @@ def animate_sky():
     # halo solaire : s'éteint avec l'assombrissement
     U.key_sequence(sky['SunGlow'].outputs[0],
                    [(f, max(0.0, 1.0 - d * 1.15)) for f, d in _tl('darkness')])
-    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.020))
+    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.035))
     if sky.get('Stars') is not None:
         U.key_sequence(sky['Stars'].outputs[0],
                        [(f, min(1.0, d * d * 0.85)) for f, d in _tl('darkness')])
@@ -80,7 +80,7 @@ def animate_sky():
     vh = vols.get('Vol_Halo_Fissure')
     if vh:
         U.key_sequence(vh['Temps'].outputs[0], _linear('t', 0.0, 5.0))
-        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 22.0))
+        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 10.0))
     vf = vols.get('Vol_Brume_Vallée')
     if vf:
         U.key_sequence(vf['Temps'].outputs[0], _linear('t', 0.0, 1.4))
@@ -122,10 +122,10 @@ def animate_fissure():
     vals = f['values']
     em_keys = _tl('fissure_em')
     U.key_sequence(vals['Fissure_Emission'].outputs[0], em_keys)
-    U.key_sequence(vals['Fissure_Ramif_Emission'].outputs[0], _scaled('fissure_em', 0.9))
-    U.key_sequence(vals['Fissure_Tentacule_Emission'].outputs[0], _scaled('fissure_em', 0.7))
-    U.key_sequence(vals['Fissure_Eclat_Emission'].outputs[0], _scaled('fissure_em', 1.05))
-    U.key_sequence(vals['Fissure_Roche_Veines'].outputs[0], _scaled('fissure_em', 0.10))
+    U.key_sequence(vals['Fissure_Ramif_Emission'].outputs[0], _scaled('fissure_em', 0.65))
+    U.key_sequence(vals['Fissure_Tentacule_Emission'].outputs[0], _scaled('fissure_em', 0.45))
+    U.key_sequence(vals['Fissure_Eclat_Emission'].outputs[0], _scaled('fissure_em', 0.8))
+    U.key_sequence(vals['Fissure_Roche_Veines'].outputs[0], _scaled('fissure_em', 0.06))
     U.key_sequence(vals['Temps_Plasma'].outputs[0], _linear('t', 0.0, 9.0))
     U.key_sequence(vals['Temps_Plasma2'].outputs[0], _linear('t', 4.0, 12.0))
     U.key_sequence(vals['Temps_Plasma3'].outputs[0], _linear('t', 8.0, 16.0))
@@ -224,7 +224,7 @@ def animate_lights_and_misc():
     U.set_interpolation(lune, interp='BEZIER', handle='AUTO_CLAMPED')
 
     # --- surfaces lumineuses de la fissure ----------------------------------------
-    for key, factor in (('area_violette', 1.0), ('area_cyan', 0.55)):
+    for key, factor in (('area_violette', 0.55), ('area_cyan', 0.32)):
         light = L[key].data
         keys = [(1, 0.0), (214, 0.0), (240, 0.12), (270, 0.45), (320, 0.85), (400, 1.0),
                 (480, 1.12), (600, 1.0)]
@@ -232,6 +232,14 @@ def animate_lights_and_misc():
             light.energy = 4.0e7 * factor * v
             light.keyframe_insert('energy', frame=frame)
         U.set_interpolation(light, interp='BEZIER', handle='AUTO_CLAMPED')
+
+    # --- lumière douce dédiée à l'Œil (reflet cornéen + modelé de l'iris) ------------
+    if 'oeil_key' in L:
+        ok = L['oeil_key'].data
+        for frame, v in [(1, 0.0), (300, 0.0), (340, 0.25), (380, 0.65), (430, 1.0), (600, 1.0)]:
+            ok.energy = 1.6e5 * v
+            ok.keyframe_insert('energy', frame=frame)
+        U.set_interpolation(ok, interp='BEZIER', handle='AUTO_CLAMPED')
 
     # --- projecteur de l'Œil ---------------------------------------------------------
     spot = L['spot'].data
@@ -267,9 +275,9 @@ def animate_lights_and_misc():
     # --- particules -------------------------------------------------------------------
     pv = U.REGISTRY.get('particules', {}).get('values', {})
     if pv:
-        U.key_sequence(pv['Particules_Lueur'].outputs[0], _scaled('fissure_em', 0.16))
-        U.key_sequence(pv['Pluie_Lueur'].outputs[0], _scaled('fissure_em', 0.20))
-        U.key_sequence(pv['Cendres_Lueur'].outputs[0], _scaled('fissure_em', 0.10))
+        U.key_sequence(pv['Particules_Lueur'].outputs[0], _scaled('fissure_em', 0.10))
+        U.key_sequence(pv['Pluie_Lueur'].outputs[0], _scaled('fissure_em', 0.14))
+        U.key_sequence(pv['Cendres_Lueur'].outputs[0], _scaled('fissure_em', 0.06))
         U.key_sequence(pv['Braises_Lueur'].outputs[0], _scaled('campfire', 8.0))
 
     # --- décor animé ------------------------------------------------------------------
@@ -293,8 +301,8 @@ def animate_lights_and_misc():
     # --- rayons volumétriques (toutes les copies de matériau) ------------------------
     ray = U.REGISTRY.get('rayons')
     if ray:
-        keys_l = [(1, 0.0), (220, 0.0), (270, 0.14), (330, 0.34), (420, 0.55), (500, 0.68),
-                  (600, 0.60)]
+        keys_l = [(1, 0.0), (220, 0.0), (270, 0.10), (330, 0.22), (420, 0.34), (500, 0.42),
+                  (600, 0.38)]
         for cv in ray['copies']:
             U.key_sequence(cv['Rayons_Lueur'].outputs[0], keys_l)
             U.key_sequence(cv['Temps_Rayons'].outputs[0], _linear('t', 0.0, 3.0))
