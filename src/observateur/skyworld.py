@@ -190,8 +190,10 @@ def bake_sky_textures(force=False):
         # rechargement propre depuis le fichier (valeurs linéaires exactes)
         img = bpy.data.images.load(path, check_existing=False)
         img.name = name
+        # NB : sur ce build, le rendu attendu (palette linéaire conçue) est obtenu
+        # avec l'espace « sRGB » (vérifié par rendu de test comparatif).
         try:
-            img.colorspace_settings.name = 'Linear Rec.709'
+            img.colorspace_settings.name = 'sRGB'
         except Exception:
             pass
         try:
