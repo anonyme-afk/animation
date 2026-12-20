@@ -109,7 +109,7 @@ def _mat_rayon():
     col_in = U.node(nt, 'ShaderNodeRGB', (100, -200), label="Couleur_Rayon")
     col_in.outputs[0].default_value = (0.70, 0.50, 1.0, 1.0)
     nt.links.new(col_in.outputs[0], em.inputs['Color'])
-    em.inputs['Strength'].default_value = 1.8
+    em.inputs['Strength'].default_value = 1.3
     mat.use_backface_culling = False
     return mat, {'Temps_Rayons': v_time, 'Rayons_Lueur': v_lueur, 'couleur': col_in}
 
@@ -151,12 +151,12 @@ def build_godrays(col):
     rnd = random.Random(P.seed + 144)
     fc = Vector(P.fissure_centre)
     specs = [
-        # (origine, cible, rayon départ, rayon fin, couleur)
-        ((fc.x - 240, fc.y - 80, fc.z - 220), (-420, 760, -60), 26, 300, (0.68, 0.45, 1.0)),
-        ((fc.x + 180, fc.y - 80, fc.z - 260), (360, 720, -60), 22, 260, (0.45, 0.62, 1.0)),
-        ((fc.x - 40, fc.y - 80, fc.z - 300), (0, -60, 14), 20, 150, (0.82, 0.72, 1.0)),
-        ((fc.x + 520, fc.y - 60, fc.z - 160), (900, 1400, 20), 18, 220, (0.55, 0.40, 1.0)),
-        ((fc.x - 560, fc.y - 60, fc.z - 140), (-1050, 1500, 40), 18, 230, (0.40, 0.55, 1.0)),
+        # Les rayons naissent sur le bord SUPÉRIEUR de la déchirure et s'ouvrent
+        # vers l'extérieur : l'ouverture reste ainsi dégagée pour révéler l'Œil.
+        ((fc.x - 260, fc.y - 70, fc.z + 360), (-520, 700, -50), 20, 260, (0.68, 0.45, 1.0)),
+        ((fc.x + 240, fc.y - 70, fc.z + 350), (480, 680, -50), 18, 230, (0.45, 0.62, 1.0)),
+        ((fc.x - 760, fc.y - 70, fc.z + 230), (-1050, 1400, 20), 16, 210, (0.55, 0.40, 1.0)),
+        ((fc.x + 780, fc.y - 70, fc.z + 200), (1020, 1450, 30), 16, 200, (0.40, 0.55, 1.0)),
     ]
     objs = []
     for i, (o, t, r0, r1, colr) in enumerate(specs):

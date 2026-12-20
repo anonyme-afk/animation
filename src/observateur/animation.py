@@ -301,8 +301,8 @@ def animate_lights_and_misc():
     # --- rayons volumétriques (toutes les copies de matériau) ------------------------
     ray = U.REGISTRY.get('rayons')
     if ray:
-        keys_l = [(1, 0.0), (220, 0.0), (270, 0.10), (330, 0.22), (420, 0.34), (500, 0.42),
-                  (600, 0.38)]
+        keys_l = [(1, 0.0), (220, 0.0), (270, 0.08), (330, 0.17), (420, 0.26), (500, 0.32),
+                  (600, 0.28)]
         for cv in ray['copies']:
             U.key_sequence(cv['Rayons_Lueur'].outputs[0], keys_l)
             U.key_sequence(cv['Temps_Rayons'].outputs[0], _linear('t', 0.0, 3.0))

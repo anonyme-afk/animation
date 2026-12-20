@@ -338,7 +338,7 @@ def _build_tendrils(outline, normals, rnd, mat, col, parent):
     """Filaments d'énergie organiques traversant l'ouverture."""
     m = len(outline)
     objs = []
-    for i in range(9):
+    for i in range(6):
         idx = rnd.randrange(m)
         p0 = Vector(outline[idx])
         # va vers un point opposé / le centre
@@ -355,7 +355,7 @@ def _build_tendrils(outline, normals, rnd, mat, col, parent):
             q += perp * wig
             y = 30.0 - 55.0 * math.sin(math.pi * t) + rnd.uniform(-8, 8)
             pts.append((q.x, y, q.y))
-        radii = [U.lerp(5.5, 1.2, k / n) for k in range(n + 1)]
+        radii = [U.lerp(3.2, 0.9, k / n) for k in range(n + 1)]
         ob = U.add_tube(f"Fissure_Tentacule_{i:02d}", pts, radii, 6, col, material=mat, parent=parent)
         objs.append(ob)
     return objs
