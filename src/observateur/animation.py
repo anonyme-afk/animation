@@ -80,7 +80,7 @@ def animate_sky():
     vh = vols.get('Vol_Halo_Fissure')
     if vh:
         U.key_sequence(vh['Temps'].outputs[0], _linear('t', 0.0, 5.0))
-        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 5.5))
+        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 9.0))
     vf = vols.get('Vol_Brume_Vallée')
     if vf:
         U.key_sequence(vf['Temps'].outputs[0], _linear('t', 0.0, 1.4))
@@ -218,13 +218,13 @@ def animate_lights_and_misc():
 
     # --- lune ----------------------------------------------------------------------
     lune = L['lune'].data
-    for frame, e in [(1, 0.0), (220, 0.0), (300, 0.10), (380, 0.22), (470, 0.32), (600, 0.27)]:
+    for frame, e in [(1, 0.0), (220, 0.0), (300, 0.16), (380, 0.34), (470, 0.48), (600, 0.42)]:
         lune.energy = e
         lune.keyframe_insert('energy', frame=frame)
     U.set_interpolation(lune, interp='BEZIER', handle='AUTO_CLAMPED')
 
     # --- surfaces lumineuses de la fissure ----------------------------------------
-    for key, factor in (('area_violette', 0.75), ('area_cyan', 0.45)):
+    for key, factor in (('area_violette', 1.05), ('area_cyan', 0.62)):
         light = L[key].data
         keys = [(1, 0.0), (214, 0.0), (240, 0.12), (270, 0.45), (320, 0.85), (400, 1.0),
                 (480, 1.12), (600, 1.0)]
@@ -237,7 +237,7 @@ def animate_lights_and_misc():
     if 'oeil_key' in L:
         ok = L['oeil_key'].data
         for frame, v in [(1, 0.0), (300, 0.0), (340, 0.25), (380, 0.65), (430, 1.0), (600, 1.0)]:
-            ok.energy = 2.8e5 * v
+            ok.energy = 3.4e5 * v
             ok.keyframe_insert('energy', frame=frame)
         U.set_interpolation(ok, interp='BEZIER', handle='AUTO_CLAMPED')
 

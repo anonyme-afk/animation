@@ -38,11 +38,11 @@ def build_compositing(scene):
     bloom = _comp_node(ng, 'CompositorNodeGlare', (-900, 0))
     bloom.inputs['Type'].default_value = 'Bloom'
     bloom.inputs['Quality'].default_value = 'High'
-    bloom.inputs['Threshold'].default_value = 1.30
+    bloom.inputs['Threshold'].default_value = 1.15
     bloom.inputs['Smoothness'].default_value = 0.35
-    bloom.inputs['Strength'].default_value = 0.26
+    bloom.inputs['Strength'].default_value = 0.30
     bloom.inputs['Saturation'].default_value = 1.0
-    bloom.inputs['Size'].default_value = 0.50
+    bloom.inputs['Size'].default_value = 0.60
     bloom.inputs['Clamp'].default_value = True
     bloom.inputs['Maximum'].default_value = 60.0
     ng.links.new(rl.outputs['Image'], bloom.inputs['Image'])
@@ -76,11 +76,11 @@ def build_compositing(scene):
     cb.inputs['Factor'].default_value = 1.0
     for s in cb.inputs:
         if s.name == 'Lift' and s.type == 'RGBA':
-            s.default_value = (0.965, 0.985, 1.045, 1.0)
+            s.default_value = (0.985, 0.995, 1.025, 1.0)
         if s.name == 'Gamma' and s.type == 'RGBA':
             s.default_value = (1.0, 0.995, 1.025, 1.0)
         if s.name == 'Gain' and s.type == 'RGBA':
-            s.default_value = (1.045, 1.01, 0.965, 1.0)
+            s.default_value = (1.07, 1.015, 0.92, 1.0)
     ng.links.new(lens.outputs['Image'], cb.inputs['Image'])
 
     # ---- 5. Hue / Saturation ------------------------------------------------------
@@ -117,7 +117,7 @@ def build_compositing(scene):
     vig = _comp_node(ng, 'ShaderNodeMapRange', (880, -360))
     vig.inputs['From Min'].default_value = 0.0
     vig.inputs['From Max'].default_value = 1.0
-    vig.inputs['To Min'].default_value = 0.42
+    vig.inputs['To Min'].default_value = 0.52
     vig.inputs['To Max'].default_value = 1.0
     ng.links.new(blur.outputs['Image'], vig.inputs['Value'])
     mix_vig = _comp_node(ng, 'ShaderNodeMix', (1100, 0), data_type='RGBA', blend_type='MULTIPLY')
