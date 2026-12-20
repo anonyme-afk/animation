@@ -286,7 +286,7 @@ def animate_lights_and_misc():
     # --- exposition du compositing ---------------------------------------------------
     comp = U.REGISTRY.get('compositor', {})
     if 'expo' in comp:
-        U.key_sequence(comp['expo'].outputs[0], _tl('compo_expo'))
+        U.key_sequence(comp['expo'], _tl('compo_expo'))
 
 
 # ---------------------------------------------------------------------------
