@@ -17,12 +17,14 @@ et les mesures de performance réalisées sur le mini-PC de production.
 
 | Module | Fonction d'entrée | Rôle |
 |---|---|---|
+| `hdri.py` | `load_hdri(kind)`, `available()` | Charge/emballe les HDRI Poly Haven 2k (`Linear Rec.709`), utilisés par le Monde avec rotation (`hdri_rotation_deg`) et atténuation (`hdri_strength`) |
+| `organique.py` | `apply_all()` | Offsets sur F-Curves existantes : caméra handheld, clignements/micro-saccades de l'Œil, pulsations de l'iris, frémissement de la fissure et des éclats, vacillement du feu, balancement de la lanterne |
 | `skyworld.py` | `bake_sky_textures()`, `build_world(scene)` | Cartes HDR équirectangulaires 512×256 générées avec NumPy (`_vnoise`, `_fbm`), emballées dans le `.blend`, mélangées par `Darkness` ; halos solaire et de fissure dynamiques sans bruit |
 | `sky.py` | `build_world`, `build_cloud_volumes`, `build_nebula_veil` | Volumes `Principled Volume` : `Vol_Nuages_Principaux` (mask d'ouverture animé `Ouverture`), `Vol_Halo_Fissure`, `Vol_Brume_Vallée` ; voile nébuleux 4D |
 | `fissure.py` | `build_fissure` | Contour à dents de scie (`_make_outline`), lèvres 3D (`_build_rim`, profil 7 points), ramifications fractales (`_build_branches`), éclats convexes (`bmesh.ops.convex_hull`), tentacules, éclairs |
 | `oeil.py` | `build_eye` | Sclère UV 128×64, iris capillaire 200×46 avec relief radial, pupille à shape key `Dilatation`, cornée (transmission), limbe, paupières rotatives, anneau orbital, 14 tentacules |
-| `environnement.py` | `build_environment` | `terrain_height(x, y)` (crête gaussienne, vallée, lac, collines, chaîne ridged), grille non uniforme ≈ 33 k sommets, lac, rochers, arbres morts récursifs, monolithes, 520 conifères, village 30 maisons + église |
-| `humains.py` | `build_humans_system` | 7 personnages procéduraux (tubes + ellipsoïdes, poses articulées), chien, tente, feu (flammes émissives), lanterne, 14 oiseaux animés |
+| `environnement.py` | `build_environment` | `terrain_height(x, y)` (crête gaussienne, vallée, lac, collines, chaîne ridged), grille non uniforme ≈ 33 k sommets, lac, rochers, arbres morts récursifs, monolithes, puits, ruines, 900 conifères, herbe du premier plan, village 30 maisons + église |
+| `humains.py` | `build_humans_system` | 7 personnages procéduraux (tubes + ellipsoïdes, poses articulées, peau SSS avec pores, têtes/mains détaillées, modificateur Wave sur les tissus), chien, tente, feu (flammes émissives), lanterne, 14 oiseaux animés, corbeaux, papillons |
 | `particules.py` | `build_particles` | 4 systèmes Geometry Nodes : points aléatoires + dérive `vitesse × Secondes` + turbulence `Noise 4D`, instanciation d'icosphères, matériaux émissifs pilotés |
 | `eclairage.py` | `build_lighting`, `build_godrays` | Soleil, lune, 2 surfaces de fissure, `Oeil_Key`, `Oeil_Projecteur`, 2 spots crépusculaires, feu, lanterne, 4 nappes additives |
 | `camera.py` | `build_camera` | Quaternions compatibilisés entre clés, focale 24→36 mm, DOF f/8, marqueurs de timeline |

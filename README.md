@@ -82,13 +82,17 @@ animation/
 ├── render_animation.py       # Rendu de l'animation (reprise possible, 12/24 fps)
 ├── src/observateur/
 │   ├── config.py             # TOUS les paramètres : échelle, timeline, caméra, presets
+│   ├── hdri.py               # Vrais HDRI Poly Haven (coucher de soleil / nuit étoilée)
 │   ├── utils.py              # Collections, maillages, nœuds, animation (slotted actions 5.x)
 │   ├── skyworld.py           # Ciel procédural pré-calculé (NumPy → EXR) + World ultra-léger
 │   ├── sky.py                # Volumes de nuages (Cycles), halo de fissure, brume, voile nébuleux
 │   ├── fissure.py            # Fissure 3D : lèvres, ramifications, éclats, tentacules, éclairs
 │   ├── oeil.py               # Œil colossal : globe, iris, pupille, cornée, paupières, chair
 │   ├── environnement.py      # Terrain, lac, rochers, arbres morts, monolithes, forêt, village
-│   ├── humains.py            # Personnages procéduraux, campement, feu, lanterne, oiseaux
+│   ├── humains.py            # Personnages procéduraux (peau SSS), campement, feu, lanterne,
+│   │                         #   oiseaux, corbeaux, papillons
+│   ├── organique.py          # Micro-mouvements : caméra handheld, clignements, battements,
+│   │                         #   frémissements de la fissure, vacillement du feu
 │   ├── particules.py         # Particules Geometry Nodes (cosmiques, pluie, cendres, braises)
 │   ├── eclairage.py          # Soleil, lune, surfaces de fissure, projecteur, rayons additifs
 │   ├── camera.py             # Caméra cinématographique + travelling (plan-séquence)
@@ -249,6 +253,12 @@ Mesures et décisions techniques :
 
 ---
 
-## 10. Licence
+## 10. Crédits
+
+- **HDRI de ciel** : [Poly Haven](https://polyhaven.com) (`qwantani_sunset_puresky`,
+  `qwantani_night_puresky`), licence **CC0**.
+- Scène, shaders, géométrie et code : générés procéduralement dans ce dépôt.
+
+## 11. Licence
 
 Code et scène publiés à des fins de démonstration technique — © 2026 `anonyme-afk`.
