@@ -159,13 +159,15 @@ def build_compositing(scene):
 
     scene.display_settings.display_device = 'sRGB'
     scene.view_settings.view_transform = 'AgX'
-    try:
-        scene.view_settings.look = 'Medium High Contrast'
-    except Exception:
+    # Selon le contexte (fichier chargé ou vierge), Blender 5.3 expose le look
+    # avec ou sans préfixe « AgX - » : on essaie les variantes dans l'ordre.
+    for look_name in ('AgX - Medium High Contrast', 'Medium High Contrast',
+                      'AgX - High Contrast', 'High Contrast', 'None'):
         try:
-            scene.view_settings.look = 'High Contrast'
+            scene.view_settings.look = look_name
+            break
         except Exception:
-            scene.view_settings.look = 'None'
+            continue
     scene.view_settings.exposure = 0.2
     scene.view_settings.gamma = 1.0
 
