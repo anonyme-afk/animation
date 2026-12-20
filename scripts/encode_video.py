@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--height", type=int, default=1080)
     ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--no-interp", action="store_true")
+    ap.add_argument("--sharpen", type=float, default=0.0)
     a = ap.parse_args()
 
     ff = imageio_ffmpeg.get_ffmpeg_exe()
@@ -49,7 +50,8 @@ def main():
     else:
         vf.append(f"fps={a.fps_out:g}")
     vf.append(f"scale={a.width}:{a.height}:flags=lanczos")
-    vf.append("unsharp=5:5:0.55:5:5:0.0")
+    if a.sharpen > 0:
+        vf.append(f"unsharp=5:5:{a.sharpen}:5:5:0.0")
     vf.append("format=yuv420p")
 
     cmd = [
