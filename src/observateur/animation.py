@@ -60,7 +60,7 @@ def animate_sky():
     # halo solaire : s'éteint avec l'assombrissement
     U.key_sequence(sky['SunGlow'].outputs[0],
                    [(f, max(0.0, 1.0 - d * 1.15)) for f, d in _tl('darkness')])
-    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.010))
+    U.key_sequence(sky['FissureGlow'].outputs[0], _scaled('fissure_em', 0.020))
     if sky.get('Stars') is not None:
         U.key_sequence(sky['Stars'].outputs[0],
                        [(f, min(1.0, d * d * 0.85)) for f, d in _tl('darkness')])
@@ -80,7 +80,7 @@ def animate_sky():
     vh = vols.get('Vol_Halo_Fissure')
     if vh:
         U.key_sequence(vh['Temps'].outputs[0], _linear('t', 0.0, 5.0))
-        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 160.0))
+        U.key_sequence(vh['Lueur'].outputs[0], _scaled('fissure_em', 1.0 / 22.0))
     vf = vols.get('Vol_Brume_Vallée')
     if vf:
         U.key_sequence(vf['Temps'].outputs[0], _linear('t', 0.0, 1.4))
@@ -229,7 +229,7 @@ def animate_lights_and_misc():
         keys = [(1, 0.0), (214, 0.0), (240, 0.12), (270, 0.45), (320, 0.85), (400, 1.0),
                 (480, 1.12), (600, 1.0)]
         for frame, v in keys:
-            light.energy = 9.0e8 * factor * v
+            light.energy = 4.0e7 * factor * v
             light.keyframe_insert('energy', frame=frame)
         U.set_interpolation(light, interp='BEZIER', handle='AUTO_CLAMPED')
 
@@ -245,7 +245,7 @@ def animate_lights_and_misc():
         light = L[key].data
         for frame, v in [(1, 0.0), (222, 0.0), (270, 0.25), (330, 0.7), (430, 1.0), (520, 1.25),
                          (600, 1.05)]:
-            light.energy = 2.6e7 * v
+            light.energy = 1.8e6 * v
             light.keyframe_insert('energy', frame=frame)
         U.set_interpolation(light, interp='BEZIER', handle='AUTO_CLAMPED')
 
@@ -293,8 +293,8 @@ def animate_lights_and_misc():
     # --- rayons volumétriques (toutes les copies de matériau) ------------------------
     ray = U.REGISTRY.get('rayons')
     if ray:
-        keys_l = [(1, 0.0), (220, 0.0), (270, 0.20), (330, 0.50), (420, 0.82), (500, 1.0),
-                  (600, 0.88)]
+        keys_l = [(1, 0.0), (220, 0.0), (270, 0.14), (330, 0.34), (420, 0.55), (500, 0.68),
+                  (600, 0.60)]
         for cv in ray['copies']:
             U.key_sequence(cv['Rayons_Lueur'].outputs[0], keys_l)
             U.key_sequence(cv['Temps_Rayons'].outputs[0], _linear('t', 0.0, 3.0))
