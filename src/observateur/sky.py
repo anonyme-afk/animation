@@ -109,7 +109,8 @@ def build_world(scene):
     cur_sky = disc_add.outputs[2]
 
     # --- COUCHE 1 : nuages d'orage projectifs (perspective) ---------------------
-    # uv = (x, y) / (z + 0.18) * échelle  → donne une vraie profondeur au plafond
+    # Version optimisée CPU : bruit 3D (au lieu de 4D), détail réduit, dérive
+    # obtenue en animant la localisation du Mapping (bien moins coûteux).
     z_off = U.math_node(nt, 'ADD', vz, 0.18, loc=(-1450, -180))
     z_safe = U.math_node(nt, 'MAXIMUM', z_off.outputs[0], 0.06, loc=(-1280, -180))
     u1 = U.math_node(nt, 'DIVIDE', vx, z_safe.outputs[0], loc=(-1100, -140))
@@ -117,25 +118,26 @@ def build_world(scene):
     comb_uv = U.node(nt, 'ShaderNodeCombineXYZ', (-920, -190))
     nt.links.new(u1.outputs[0], comb_uv.inputs[0])
     nt.links.new(v1.outputs[0], comb_uv.inputs[1])
+    # dérive du plafond nuageux : location = (Temps * 0.045, Temps * 0.085, 0)
+    d1x = U.math_node(nt, 'MULTIPLY', v_time.outputs[0], 0.045, loc=(-1100, -420))
+    d1y = U.math_node(nt, 'MULTIPLY', v_time.outputs[0], 0.085, loc=(-1100, -520))
+    drift1 = U.node(nt, 'ShaderNodeCombineXYZ', (-920, -460))
+    nt.links.new(d1x.outputs[0], drift1.inputs[0])
+    nt.links.new(d1y.outputs[0], drift1.inputs[1])
     uv_map = U.mapping_node(nt, comb_uv.outputs[0], scale=(0.55, 0.85, 1.0), loc=(-740, -190))
-    n1 = U.noise_node(nt, scale=1.0, detail=7.0, roughness=0.62, distortion=0.55, dims='4D',
+    nt.links.new(drift1.outputs[0], uv_map.inputs['Location'])
+    n1 = U.noise_node(nt, scale=1.0, detail=3.0, roughness=0.56, distortion=0.35, dims='3D',
                       loc=(-520, -190), vector=uv_map.outputs[0])
-    nt.links.new(v_time.outputs[0], n1.inputs['W'])
     # seuil de couverture : descend avec Storm (les nuages envahissent le ciel)
-    thr = U.math_node(nt, 'MULTIPLY_ADD', v_storm.outputs[0], -0.26, loc=(-520, -420))
-    # MULTIPLY_ADD : a*b + c  → il faut régler l'entrée 2
-    thr.inputs[2].default_value = 0.66
-    cov_map = U.node(nt, 'ShaderNodeMapRange', (-320, -260))
-    cov_map.inputs['From Min'].default_value = -0.10
-    cov_map.inputs['From Max'].default_value = 0.10
-    nt.links.new(n1.outputs['Fac'], cov_map.inputs['Value'])
-    # MapRange autour du seuil : on décale le bruit par (seuil - 0.56)
-    shift = U.math_node(nt, 'SUBTRACT', thr.outputs[0], 0.56, loc=(-520, -520))
+    thr = U.math_node(nt, 'MULTIPLY_ADD', v_storm.outputs[0], -0.18, loc=(-520, -420))
+    thr.inputs[2].default_value = 0.53
+    shift = U.math_node(nt, 'SUBTRACT', thr.outputs[0], 0.50, loc=(-520, -520))
     n1_shift = U.math_node(nt, 'ADD', n1.outputs['Fac'], shift.outputs[0], loc=(-320, -120))
-    nt.links.new(n1_shift.outputs[0], cov_map.inputs['Value'])
+    cov_map = U.node(nt, 'ShaderNodeMapRange', (-320, -260))
     cov_map.inputs['From Min'].default_value = 0.0
-    cov_map.inputs['From Max'].default_value = 0.16
+    cov_map.inputs['From Max'].default_value = 0.13
     cov_map.clamp = True
+    nt.links.new(n1_shift.outputs[0], cov_map.inputs['Value'])
     # fondu horizon (les nuages s'estompent près de l'horizon)
     hz_map = U.node(nt, 'ShaderNodeMapRange', (-320, -520))
     hz_map.inputs['From Min'].default_value = 0.015
@@ -145,31 +147,32 @@ def build_world(scene):
 
     # couleur des nuages : jour (crème chaude) → nuit (bleu-noir)
     cl_day = U.ramp_node(nt, [
-        (0.0, (0.42, 0.34, 0.36, 1.0)),
-        (0.45, (0.85, 0.64, 0.52, 1.0)),
-        (0.75, (1.0, 0.82, 0.66, 1.0)),
-        (1.0, (1.0, 0.92, 0.82, 1.0)),
+        (0.0, (0.10, 0.11, 0.17, 1.0)),
+        (0.32, (0.30, 0.27, 0.33, 1.0)),
+        (0.52, (0.72, 0.52, 0.42, 1.0)),
+        (0.72, (1.0, 0.74, 0.55, 1.0)),
+        (1.0, (1.0, 0.88, 0.74, 1.0)),
     ], loc=(-100, -520), input_socket=n1.outputs['Fac'])
     cl_night = U.ramp_node(nt, [
-        (0.0, (0.010, 0.012, 0.020, 1.0)),
-        (0.5, (0.035, 0.040, 0.065, 1.0)),
-        (0.85, (0.085, 0.095, 0.135, 1.0)),
-        (1.0, (0.15, 0.16, 0.21, 1.0)),
+        (0.0, (0.006, 0.008, 0.016, 1.0)),
+        (0.5, (0.025, 0.030, 0.052, 1.0)),
+        (0.85, (0.065, 0.075, 0.115, 1.0)),
+        (1.0, (0.12, 0.13, 0.18, 1.0)),
     ], loc=(-100, -760), input_socket=n1.outputs['Fac'])
     cl_mix = U.mix_color(nt, v_dark.outputs[0], cl_day.outputs[0], cl_night.outputs[0], loc=(140, -600))
-    # éclairage du dessous des nuages par le soleil rasant
-    cl_lit = U.mix_color(nt, 1.0, cl_mix.outputs[2], (1.0, 0.9, 0.8, 1.0), blend='MIX', loc=(320, -600))
-    # nuages assombris par la tempête
-    cl_dark = U.mix_color(nt, v_storm.outputs[0], cl_lit.outputs[2], (0.02, 0.022, 0.035, 1.0), loc=(500, -600))
+    storm_dark = U.math_node(nt, 'MULTIPLY', v_storm.outputs[0], 0.72, loc=(300, -760))
+    cl_dark = U.mix_color(nt, storm_dark.outputs[0], cl_mix.outputs[2], (0.018, 0.020, 0.032, 1.0), loc=(500, -600))
     sky_clouds = U.mix_color(nt, cov_final.outputs[0], cur_sky, cl_dark.outputs[2], loc=(680, 420))
 
     # --- COUCHE 2 : cirrus élevés (fins, étirés) --------------------------------
+    d2x = U.math_node(nt, 'MULTIPLY', v_time.outputs[0], 0.02, loc=(-1100, -1000))
+    drift2 = U.node(nt, 'ShaderNodeCombineXYZ', (-920, -980))
+    nt.links.new(d2x.outputs[0], drift2.inputs[0])
     circ_map = U.mapping_node(nt, tc.outputs['Generated'], scale=(1.9, 3.4, 1.0),
                               loc=(-740, -900))
-    n2 = U.noise_node(nt, scale=2.2, detail=5.0, roughness=0.55, distortion=1.2, dims='4D',
+    nt.links.new(drift2.outputs[0], circ_map.inputs['Location'])
+    n2 = U.noise_node(nt, scale=2.2, detail=2.0, roughness=0.52, distortion=0.5, dims='3D',
                       loc=(-520, -900), vector=circ_map.outputs[0])
-    t2 = U.math_node(nt, 'MULTIPLY', v_time.outputs[0], 1.6, loc=(-520, -1100))
-    nt.links.new(t2.outputs[0], n2.inputs['W'])
     cir_ramp = U.ramp_node(nt, [(0.52, (0, 0, 0, 1)), (0.74, (1, 1, 1, 1))], loc=(-320, -900),
                            input_socket=n2.outputs['Fac'])
     cir_hz = U.node(nt, 'ShaderNodeMapRange', (-320, -1120))
@@ -302,12 +305,15 @@ def build_cloud_volumes(col):
     nt.links.new(loc_m.outputs['Vector'], sep_m.inputs[0])
     mx, my, mz = sep_m.outputs[0], sep_m.outputs[1], sep_m.outputs[2]
 
-    # --- bruit de billows (4D, animé par W) -------------------------------------
+    # --- bruit de billows (3D, dérive lente par Mapping — optimisé CPU) ---------
     nscale = (0.00125, 0.00125, 0.00175)
     bn_map = U.mapping_node(nt, tc.outputs['Object'], scale=nscale, loc=(-1200, -260))
-    n_billow = U.noise_node(nt, scale=1.0, detail=7.0, roughness=0.60, distortion=0.35,
-                            dims='4D', loc=(-980, -260), vector=bn_map.outputs[0])
-    nt.links.new(v_time.outputs[0], n_billow.inputs['W'])
+    bdx = U.math_node(nt, 'MULTIPLY', v_time.outputs[0], 0.012, loc=(-1400, -700))
+    bdrift = U.node(nt, 'ShaderNodeCombineXYZ', (-1200, -680))
+    nt.links.new(bdx.outputs[0], bdrift.inputs[0])
+    nt.links.new(bdrift.outputs[0], bn_map.inputs['Location'])
+    n_billow = U.noise_node(nt, scale=1.0, detail=3.0, roughness=0.58, distortion=0.3,
+                            dims='3D', loc=(-980, -260), vector=bn_map.outputs[0])
     billow_ramp = U.ramp_node(nt, [(0.40, (0, 0, 0, 1)), (0.70, (1, 1, 1, 1))], loc=(-760, -260),
                               input_socket=n_billow.outputs['Fac'])
 
@@ -342,9 +348,8 @@ def build_cloud_volumes(col):
     jv = U.math_node(nt, 'DIVIDE', v_shift.outputs[0], 300.0, loc=(-940, -1180))
     nt.links.new(ju.outputs[0], jag_vec.inputs[0])
     nt.links.new(jv.outputs[0], jag_vec.inputs[1])
-    jag_n = U.noise_node(nt, scale=1.0, detail=3.0, roughness=0.6, dims='4D', loc=(-580, -1100),
+    jag_n = U.noise_node(nt, scale=1.0, detail=2.0, roughness=0.55, dims='3D', loc=(-580, -1100),
                          vector=jag_vec.outputs[0])
-    nt.links.new(v_time.outputs[0], jag_n.inputs['W'])
     jag_c = U.math_node(nt, 'SUBTRACT', jag_n.outputs['Fac'], 0.5, loc=(-400, -1100))
     jag_m = U.math_node(nt, 'MULTIPLY', jag_c.outputs[0], 0.9, loc=(-220, -1100))
     g = U.math_node(nt, 'ADD', g0.outputs[0], jag_m.outputs[0], loc=(-40, -900))
@@ -386,9 +391,12 @@ def build_cloud_volumes(col):
     vh_dens = U.value_node(nt_h, "Densite_Halo", 0.00055, (-1200, -400))
     vh_lueur = U.value_node(nt_h, "Lueur_Halo", 0.0, (-1200, -500))
     hn_map = U.mapping_node(nt_h, tc_h.outputs['Object'], scale=(2.2, 2.2, 2.6), loc=(-980, -160))
-    hn = U.noise_node(nt_h, scale=1.0, detail=6.0, roughness=0.62, distortion=0.8, dims='4D',
+    hdx = U.math_node(nt_h, 'MULTIPLY', vh_time.outputs[0], 0.02, loc=(-1000, -420))
+    hdrift = U.node(nt_h, 'ShaderNodeCombineXYZ', (-820, -420))
+    nt_h.links.new(hdx.outputs[0], hdrift.inputs[0])
+    nt_h.links.new(hdrift.outputs[0], hn_map.inputs['Location'])
+    hn = U.noise_node(nt_h, scale=1.0, detail=3.0, roughness=0.58, distortion=0.6, dims='3D',
                       loc=(-760, -160), vector=hn_map.outputs[0])
-    nt_h.links.new(vh_time.outputs[0], hn.inputs['W'])
     hr = U.ramp_node(nt_h, [(0.38, (0, 0, 0, 1)), (0.75, (1, 1, 1, 1))], loc=(-540, -160),
                      input_socket=hn.outputs['Fac'])
     hedge = _edge_fade(nt_h, sep_h, margin=0.30, loc=(-980, 220))
@@ -419,9 +427,12 @@ def build_cloud_volumes(col):
     vf_dens = U.value_node(nt_f, "Densite_Brume", 0.0014, (-1200, -400))
     vf_fog = U.value_node(nt_f, "Brouillard", 0.55, (-1200, -500))
     fn_map = U.mapping_node(nt_f, tc_f.outputs['Object'], scale=(3.0, 2.0, 1.0), loc=(-980, -160))
-    fn = U.noise_node(nt_f, scale=1.0, detail=5.0, roughness=0.6, distortion=0.5, dims='4D',
+    fdx = U.math_node(nt_f, 'MULTIPLY', vf_time.outputs[0], 0.015, loc=(-1000, -420))
+    fdrift = U.node(nt_f, 'ShaderNodeCombineXYZ', (-820, -420))
+    nt_f.links.new(fdx.outputs[0], fdrift.inputs[0])
+    nt_f.links.new(fdrift.outputs[0], fn_map.inputs['Location'])
+    fn = U.noise_node(nt_f, scale=1.0, detail=3.0, roughness=0.58, distortion=0.4, dims='3D',
                       loc=(-760, -160), vector=fn_map.outputs[0])
-    nt_f.links.new(vf_time.outputs[0], fn.inputs['W'])
     fr = U.ramp_node(nt_f, [(0.32, (0, 0, 0, 1)), (0.72, (1, 1, 1, 1))], loc=(-540, -160),
                      input_socket=fn.outputs['Fac'])
     # profil : brume plaquée au sol (plus dense en bas)
@@ -509,11 +520,11 @@ def build_nebula_veil(col):
     zs = U.math_node(nt, 'MULTIPLY', zn.outputs[0], 2.4, loc=(-900, 0))
     nt.links.new(xs.outputs[0], nvec.inputs[0])
     nt.links.new(zs.outputs[0], nvec.inputs[1])
-    swirl = U.noise_node(nt, scale=1.0, detail=6.0, roughness=0.62, distortion=2.2, dims='4D',
+    swirl = U.noise_node(nt, scale=1.0, detail=4.0, roughness=0.60, distortion=1.8, dims='4D',
                          loc=(-600, 0), vector=nvec.outputs[0])
     nt.links.new(v_time.outputs[0], swirl.inputs['W'])
     # seconde couche de filaments
-    fil = U.noise_node(nt, scale=3.2, detail=5.0, roughness=0.55, distortion=3.0, dims='4D',
+    fil = U.noise_node(nt, scale=3.2, detail=2.0, roughness=0.55, distortion=2.0, dims='4D',
                        loc=(-600, -220), vector=nvec.outputs[0])
     tw = U.math_node(nt, 'MULTIPLY_ADD', v_time.outputs[0], 0.7, loc=(-600, -420))
     tw.inputs[2].default_value = 3.7

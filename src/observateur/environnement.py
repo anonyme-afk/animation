@@ -76,11 +76,11 @@ def _mat_terrain():
     v_day = U.value_node(nt, "Terrain_Jour", 1.0, (-1900, 420))
 
     # --- grandes variations de couleur -----------------------------------------
-    n_big = U.noise_node(nt, scale=0.0035, detail=5.0, roughness=0.55, loc=(-1500, 260),
+    n_big = U.noise_node(nt, scale=0.0035, detail=2.0, roughness=0.55, loc=(-1500, 260),
                          vector=geo.outputs['Position'])
-    n_med = U.noise_node(nt, scale=0.03, detail=6.0, roughness=0.6, loc=(-1500, 40),
+    n_med = U.noise_node(nt, scale=0.03, detail=3.0, roughness=0.58, loc=(-1500, 40),
                          vector=geo.outputs['Position'])
-    n_fine = U.noise_node(nt, scale=0.22, detail=5.0, roughness=0.6, loc=(-1500, -180),
+    n_fine = U.noise_node(nt, scale=0.22, detail=2.0, roughness=0.58, loc=(-1500, -180),
                           vector=geo.outputs['Position'])
 
     # herbe : vert sombre / vert sec
