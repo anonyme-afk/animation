@@ -6,3 +6,5 @@ outputs/frames*/
 outputs/tmp/
 *.log
 .DS_Store
+outputs/tests/
+outputs/stills/test_*.png
