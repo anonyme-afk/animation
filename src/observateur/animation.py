@@ -237,7 +237,7 @@ def animate_lights_and_misc():
     if 'oeil_key' in L:
         ok = L['oeil_key'].data
         for frame, v in [(1, 0.0), (300, 0.0), (340, 0.25), (380, 0.65), (430, 1.0), (600, 1.0)]:
-            ok.energy = 0.95e5 * v
+            ok.energy = 0.55e5 * v
             ok.keyframe_insert('energy', frame=frame)
         U.set_interpolation(ok, interp='BEZIER', handle='AUTO_CLAMPED')
 
