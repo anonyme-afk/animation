@@ -231,8 +231,14 @@ def build_world(scene):
     v_strength = U.value_node(nt, "SkyStrength", 1.0, (-1300, 20))
 
     # ---- cartes de ciel (jour / nuit) ------------------------------------------
-    env_day = U.node(nt, 'ShaderNodeTexEnvironment', (-900, 180), image=images["Ciel_Jour"])
-    env_night = U.node(nt, 'ShaderNodeTexEnvironment', (-900, -140), image=images["Ciel_Nuit"])
+    # Vrais HDRI Poly Haven si disponibles (assets/hdri), sinon cartes procédurales.
+    from . import hdri
+    hdri_day = hdri.load_hdri("jour") if hdri.available() else None
+    hdri_night = hdri.load_hdri("nuit") if hdri.available() else None
+    env_day = U.node(nt, 'ShaderNodeTexEnvironment', (-900, 180),
+                     image=hdri_day or images["Ciel_Jour"])
+    env_night = U.node(nt, 'ShaderNodeTexEnvironment', (-900, -140),
+                       image=hdri_night or images["Ciel_Nuit"])
     nt.links.new(tc.outputs['Generated'], env_day.inputs['Vector'])
     nt.links.new(tc.outputs['Generated'], env_night.inputs['Vector'])
     sky_mix = U.mix_color(nt, v_dark.outputs[0], env_day.outputs['Color'], env_night.outputs['Color'],
