@@ -594,8 +594,22 @@ def build_well_and_ruins(col, col_ruines):
     pp.inputs['Base Color'].default_value = (0.002, 0.004, 0.005, 1)
     pp.inputs['Roughness'].default_value = 0.03
     pp.inputs['IOR'].default_value = 1.33
-    v_eau, f_eau = [], []
-    _append_ellipsoid(v_eau, f_eau, (wx, wy, wz + 0.05), 0.72, 0.72, 0.02, segs=20, rings=4)
+    n_s = 20
+    v_eau = [(wx, wy, wz + 0.05)]
+    f_eau = []
+    for k in range(1, 4):
+        rr = 0.72 * k / 3.0
+        for j in range(n_s):
+            a = 2 * math.pi * j / n_s
+            v_eau.append((wx + rr * math.cos(a), wy + rr * math.sin(a), wz + 0.05))
+    for j in range(n_s):
+        f_eau.append((0, 1 + (j + 1) % n_s, 1 + j))
+    for k in range(2):
+        a0 = 1 + k * n_s
+        b0 = a0 + n_s
+        for j in range(n_s):
+            j2 = (j + 1) % n_s
+            f_eau.append((a0 + j, a0 + j2, b0 + j2, b0 + j))
     objs.append(U.new_mesh_object("Puits_Eau", v_eau, f_eau, col, materials=[eau], smooth=True))
     # ---- ruines : arcades d'un mur ancien ------------------------------------
     rx, ry = -120.0, 330.0
