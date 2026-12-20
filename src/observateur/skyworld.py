@@ -22,7 +22,7 @@ from .config import P
 
 ASSET_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), "assets")
-SKY_W, SKY_H = 1024, 512
+SKY_W, SKY_H = 512, 256
 
 
 # ---------------------------------------------------------------------------

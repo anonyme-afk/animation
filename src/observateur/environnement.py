@@ -61,94 +61,67 @@ def terrain_height(x, y):
 #  MATÉRIAU TERRAIN
 # ---------------------------------------------------------------------------
 def _mat_terrain():
+    """Terrain : matériau procédural allégé (1 bruit) pour rester rendable CPU."""
     mat = U.new_material("Mat_Terrain")
     nt = mat.node_tree
     p = U.principled_of(mat)
     p.inputs['Roughness'].default_value = 0.86
     p.inputs['Specular IOR Level'].default_value = 0.35
 
-    geo = U.node(nt, 'ShaderNodeNewGeometry', (-1900, 0))
-    sep_p = U.node(nt, 'ShaderNodeSeparateXYZ', (-1700, 160))
-    sep_n = U.node(nt, 'ShaderNodeSeparateXYZ', (-1700, -80))
+    geo = U.node(nt, 'ShaderNodeNewGeometry', (-1500, 0))
+    sep_p = U.node(nt, 'ShaderNodeSeparateXYZ', (-1300, 160))
+    sep_n = U.node(nt, 'ShaderNodeSeparateXYZ', (-1300, -80))
     nt.links.new(geo.outputs['Position'], sep_p.inputs[0])
     nt.links.new(geo.outputs['Normal'], sep_n.inputs[0])
+    v_day = U.value_node(nt, "Terrain_Jour", 1.0, (-1500, 420))
 
-    v_day = U.value_node(nt, "Terrain_Jour", 1.0, (-1900, 420))
+    n1 = U.noise_node(nt, scale=0.014, detail=3.0, roughness=0.6, loc=(-1050, 260),
+                      vector=geo.outputs['Position'])
 
-    # --- grandes variations de couleur -----------------------------------------
-    n_big = U.noise_node(nt, scale=0.0035, detail=2.0, roughness=0.55, loc=(-1500, 260),
-                         vector=geo.outputs['Position'])
-    n_med = U.noise_node(nt, scale=0.03, detail=3.0, roughness=0.58, loc=(-1500, 40),
-                         vector=geo.outputs['Position'])
-    n_fine = U.noise_node(nt, scale=0.22, detail=2.0, roughness=0.58, loc=(-1500, -180),
-                          vector=geo.outputs['Position'])
-
-    # herbe : vert sombre / vert sec
-    grass_mix = U.mix_color(nt, n_big.outputs['Fac'], (0.030, 0.050, 0.018, 1.0),
-                            (0.085, 0.075, 0.032, 1.0), loc=(-1200, 260))
-    # roche : gris / brun
-    rock_mix = U.mix_color(nt, n_med.outputs['Fac'], (0.050, 0.045, 0.040, 1.0),
-                           (0.135, 0.115, 0.095, 1.0), loc=(-1200, 40))
+    # herbe (vert sombre ↔ vert sec) et roche (grise ↔ brune)
+    grass = U.mix_color(nt, n1.outputs['Fac'], (0.028, 0.046, 0.018, 1.0),
+                        (0.085, 0.072, 0.032, 1.0), loc=(-800, 300))
+    rock = U.mix_color(nt, n1.outputs['Fac'], (0.050, 0.045, 0.040, 1.0),
+                       (0.145, 0.125, 0.105, 1.0), loc=(-800, 80))
     # pente → roche
-    slope = U.node(nt, 'ShaderNodeMapRange', (-1500, -360))
+    slope = U.node(nt, 'ShaderNodeMapRange', (-1050, -260))
     slope.interpolation_type = 'SMOOTHSTEP'
     slope.inputs['From Min'].default_value = 0.62
     slope.inputs['From Max'].default_value = 0.88
     slope.inputs['To Min'].default_value = 1.0
     slope.inputs['To Max'].default_value = 0.0
     nt.links.new(sep_n.outputs[2], slope.inputs['Value'])
-    grass_rock = U.mix_color(nt, slope.outputs[0], grass_mix.outputs[2], rock_mix.outputs[2],
-                             loc=(-940, 160))
+    grass_rock = U.mix_color(nt, slope.outputs[0], grass.outputs[2], rock.outputs[2], loc=(-560, 200))
 
-    # altitude : rive/mud → herbe → roc → neige
-    h_map = U.node(nt, 'ShaderNodeMapRange', (-1500, -560))
+    # altitude : rive sombre → herbe → roc → neige
+    h_map = U.node(nt, 'ShaderNodeMapRange', (-1050, -480))
     h_map.inputs['From Min'].default_value = -55.0
     h_map.inputs['From Max'].default_value = 260.0
     nt.links.new(sep_p.outputs[2], h_map.inputs['Value'])
     alt_ramp = U.ramp_node(nt, [
         (0.00, (0.035, 0.030, 0.024, 1.0)),
-        (0.10, (0.060, 0.050, 0.036, 1.0)),
-        (0.38, (0.090, 0.080, 0.062, 1.0)),
-        (0.70, (0.160, 0.155, 0.160, 1.0)),
-        (0.86, (0.42, 0.44, 0.48, 1.0)),
-        (0.94, (0.66, 0.69, 0.75, 1.0)),
+        (0.14, (0.075, 0.065, 0.045, 1.0)),
+        (0.42, (0.115, 0.105, 0.090, 1.0)),
+        (0.72, (0.20, 0.195, 0.20, 1.0)),
+        (0.90, (0.52, 0.55, 0.60, 1.0)),
         (1.00, (0.78, 0.80, 0.86, 1.0)),
-    ], loc=(-1200, -520), input_socket=h_map.outputs[0])
-    # neige seulement sur les pentes douces et les sommets
-    snow_mask = U.node(nt, 'ShaderNodeMapRange', (-1200, -780))
-    snow_mask.interpolation_type = 'SMOOTHSTEP'
-    snow_mask.inputs['From Min'].default_value = 0.45
-    snow_mask.inputs['From Max'].default_value = 0.72
-    nt.links.new(sep_n.outputs[2], snow_mask.inputs['Value'])
-    snow_f = U.math_node(nt, 'MULTIPLY', alt_ramp.outputs[0], snow_mask.outputs[0], loc=(-940, -700))
+    ], loc=(-800, -480), input_socket=h_map.outputs[0])
+    col_alt = U.mix_color(nt, 0.55, grass_rock.outputs[2], alt_ramp.outputs[0], loc=(-320, 160))
 
-    col_mix1 = U.mix_color(nt, snow_f.outputs[0], grass_rock.outputs[2], (0.62, 0.65, 0.72, 1.0),
-                           loc=(-700, 160))
-    col_mix2 = U.mix_color(nt, n_med.outputs['Fac'], col_mix1.outputs[2], alt_ramp.outputs[0],
-                           blend='MIX', loc=(-500, 160))
-    # assombrissement / humidité par petites touches
-    col_mix3 = U.mix_color(nt, 1.0, col_mix2.outputs[2], n_fine.outputs['Fac'], blend='MULTIPLY',
-                           loc=(-300, 160))
-    col_mix4 = U.mix_color(nt, 0.5, col_mix3.outputs[2], (0.55, 0.55, 0.55, 1.0), blend='MULTIPLY',
-                           loc=(-100, 160))
-
-    # --- brume atmosphérique (perspective aérienne) ----------------------------
-    dist = U.node(nt, 'ShaderNodeMapRange', (-1500, -980))
+    # perspective aérienne
+    dist = U.node(nt, 'ShaderNodeMapRange', (-1050, -760))
     dist.inputs['From Min'].default_value = 900.0
     dist.inputs['From Max'].default_value = 7000.0
     nt.links.new(sep_p.outputs[1], dist.inputs['Value'])
-    dist2 = U.math_node(nt, 'MULTIPLY', dist.outputs[0], 0.78, loc=(-1300, -980), clamp=True)
-    haze_col = U.mix_color(nt, v_day.outputs[0], (0.50, 0.55, 0.66, 1.0), (0.030, 0.036, 0.065, 1.0),
-                           loc=(-1100, -980))
-    col_final = U.mix_color(nt, dist2.outputs[0], col_mix4.outputs[2], haze_col.outputs[2],
-                            loc=(140, 160))
+    dist2 = U.math_node(nt, 'MULTIPLY', dist.outputs[0], 0.80, loc=(-850, -760), clamp=True)
+    haze_col = U.mix_color(nt, v_day.outputs[0], (0.42, 0.47, 0.58, 1.0), (0.028, 0.034, 0.062, 1.0),
+                           loc=(-640, -760))
+    col_final = U.mix_color(nt, dist2.outputs[0], col_alt.outputs[2], haze_col.outputs[2],
+                            loc=(-80, 160))
     nt.links.new(col_final.outputs[2], p.inputs['Base Color'])
 
-    # --- bump multi-échelle ----------------------------------------------------
-    b1 = U.bump_node(nt, n_fine.outputs['Fac'], strength=0.65, distance=1.2, loc=(-700, -300))
-    b2 = U.bump_node(nt, n_med.outputs['Fac'], strength=0.55, distance=9.0, loc=(-480, -300),
-                     normal=b1.outputs[0])
-    nt.links.new(b2.outputs[0], p.inputs['Normal'])
+    bump = U.bump_node(nt, n1.outputs['Fac'], strength=0.55, distance=1.6, loc=(-320, -220))
+    nt.links.new(bump.outputs[0], p.inputs['Normal'])
     U.REGISTRY.setdefault('terrain', {})['Terrain_Jour'] = v_day
     return mat
 
