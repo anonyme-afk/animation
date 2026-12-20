@@ -239,10 +239,20 @@ def build_world(scene):
                      image=hdri_day or images["Ciel_Jour"])
     env_night = U.node(nt, 'ShaderNodeTexEnvironment', (-900, -140),
                        image=hdri_night or images["Ciel_Nuit"])
-    nt.links.new(tc.outputs['Generated'], env_day.inputs['Vector'])
-    nt.links.new(tc.outputs['Generated'], env_night.inputs['Vector'])
-    sky_mix = U.mix_color(nt, v_dark.outputs[0], env_day.outputs['Color'], env_night.outputs['Color'],
-                          loc=(-560, 120))
+    # Rotation de l'HDRI : place le soleil de l'image derrière la caméra, et
+    # atténue son intensité pour une ambiance maîtrisée (pas d'éblouissement).
+    hdri_rot = U.node(nt, 'ShaderNodeMapping', (-1100, 40),
+                      rotation=(0.0, 0.0, math.radians(P.hdri_rotation_deg)), label="HDRI_Mapping")
+    nt.links.new(tc.outputs['Generated'], hdri_rot.inputs['Vector'])
+    nt.links.new(hdri_rot.outputs[0], env_day.inputs['Vector'])
+    nt.links.new(hdri_rot.outputs[0], env_night.inputs['Vector'])
+    v_hdri = U.value_node(nt, "HDRI_Force", P.hdri_strength, (-1100, -260))
+    hdri_day_c = U.mix_color(nt, 1.0, env_day.outputs['Color'], v_hdri.outputs[0],
+                             blend='MULTIPLY', loc=(-720, 180))
+    hdri_night_c = U.mix_color(nt, 1.0, env_night.outputs['Color'], v_hdri.outputs[0],
+                               blend='MULTIPLY', loc=(-720, -140))
+    sky_mix = U.mix_color(nt, v_dark.outputs[0], hdri_day_c.outputs[2], hdri_night_c.outputs[2],
+                          loc=(-460, 120))
 
     # ---- halo solaire dynamique (maths simples, sans bruit) -------------------
     sd = P.soleil_direction

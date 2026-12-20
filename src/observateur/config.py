@@ -59,6 +59,10 @@ P = SimpleNamespace(
 
     # Direction du soleil (vecteur pointant VERS le soleil)
     soleil_direction=(-0.70, -0.22, 0.34),
+    # HDRI réels (Poly Haven) : rotation pour aligner le soleil de l'HDRI
+    # derrière la caméra (azimut ≈ 197°) et facteur d'intensité d'ambiance.
+    hdri_rotation_deg=161.0,
+    hdri_strength=0.22,
 )
 
 # ---------------------------------------------------------------------------
