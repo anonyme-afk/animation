@@ -57,9 +57,15 @@ colorimétrie AgX.
   torturés générés récursivement, cercle de 7 monolithes à runes cyan animées, ≈ 520 conifères
   instanciés, village de 30 maisons + église dont les fenêtres chaudes s'éteignent, 7 humains
   posés + un chien, tente, feu de camp (flammes + braises), lanterne, 14 oiseaux qui fuient.
-- **Atmosphère** : voile de nébuleuse pourpre tourbillonnante derrière l'Œil, 4 rayons volumétriques
+- **Atmosphère** : voile de nébuleuse pourpre tourbillonnant derrière l'Œil, 4 rayons volumétriques
   additifs, poussières cosmiques, cendres, pluie d'éclats et braises en Geometry Nodes,
   brouillard de vallée et nuages volumétriques (actifs sur GPU / rendu final).
+- **Passe v2 « AAA »** : vrais **HDRI Poly Haven** (coucher de soleil / nuit étoilée) mélangés dans
+  le monde, **peaux humaines SSS** (pores, rides, teintes), têtes et mains détaillées, **vent** sur
+  les tissus, herbe du premier plan, corbeaux animés, papillons nocturnes, puits de pierre, ruines,
+  forêt densifiée (900 conifères), et **mouvements organiques** : caméra « handheld », clignements
+  et micro-saccades de l'Œil, battements de l'iris, frémissement de la fissure et des éclats,
+  vacillement du feu, balancement de la lanterne.
 
 ---
 
