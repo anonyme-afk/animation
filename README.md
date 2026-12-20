@@ -17,10 +17,14 @@ colorimétrie AgX.
 | Élément | Fichier |
 |---|---|
 | Projet Blender final | [`blend/observateur.blend`](blend/observateur.blend) |
-| Vidéo 25 s (24 fps, 1920×1080) | [`outputs/video/observateur_25s_1080p.mp4`](outputs/video/observateur_25s_1080p.mp4) |
+| Vidéo 25 s (24 fps, 1920×1080, H.264, ≈ 36 Mo) | [`outputs/video/observateur_25s_1080p.mp4`](outputs/video/observateur_25s_1080p.mp4) |
 | Images clés 1920×1080 | [`outputs/stills/heros/`](outputs/stills/heros) |
-| Planches-contact | [`outputs/contact_sheets/`](outputs/contact_sheets) |
+| Planches-contact | [`planche_heros.jpg`](outputs/contact_sheets/planche_heros.jpg) · [`planche_animation.jpg`](outputs/contact_sheets/planche_animation.jpg) |
 | Code source | [`src/observateur/`](src/observateur) |
+
+### Planche-contact de l'animation
+
+![Planche-contact de l'animation](outputs/contact_sheets/planche_animation.jpg)
 
 ### Storyboard (images clés)
 
@@ -222,7 +226,12 @@ Mesures et décisions techniques :
 - Contrôle visuel automatisé par `scripts/ascii_view.py` (luminance + carte de teintes + moyennes
   par région) à chaque itération : calibrage des énergies, du bloom, de la nébuleuse et de l'iris.
 - Rendu et inspection des images clés 1 / 230–240 / 330 / 470 / 600.
-- Rendu de l'animation complète et encodage vidéo.
+- Rendu de l'animation complète : 200 images 384×216 (20 min 37 s, ≈ 6,2 s/image) puis encodage
+  ffmpeg (minterpolate 8→24 fps, Lanczos 1920×1080, H.264 CRF 18) → vidéo 35,9 Mo,
+  1920×1080, 24 fps, 24,8 s (200 images source → 595 images interpolées).
+- Contrôle d'images extraites de la vidéo à 2 s / 11 s / 20 s et planches-contact générées.
+- `.blend` final réouvert dans Blender via MCP : 788 objets, 17 collections, Cycles 1920×1080,
+  24 fps, images 1–600, AgX + « AgX - Medium High Contrast », cartes de ciel emballées.
 
 ---
 
