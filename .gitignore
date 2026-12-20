@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+outputs/frames*/
+outputs/tmp/
+*.log
+.DS_Store
