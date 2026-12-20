@@ -38,9 +38,9 @@ def build_compositing(scene):
     bloom = _comp_node(ng, 'CompositorNodeGlare', (-900, 0))
     bloom.inputs['Type'].default_value = 'Bloom'
     bloom.inputs['Quality'].default_value = 'High'
-    bloom.inputs['Threshold'].default_value = 1.30
+    bloom.inputs['Threshold'].default_value = 1.35
     bloom.inputs['Smoothness'].default_value = 0.35
-    bloom.inputs['Strength'].default_value = 0.24
+    bloom.inputs['Strength'].default_value = 0.18
     bloom.inputs['Saturation'].default_value = 1.0
     bloom.inputs['Size'].default_value = 0.55
     bloom.inputs['Clamp'].default_value = True
@@ -80,13 +80,13 @@ def build_compositing(scene):
         if s.name == 'Gamma' and s.type == 'RGBA':
             s.default_value = (1.0, 0.995, 1.025, 1.0)
         if s.name == 'Gain' and s.type == 'RGBA':
-            s.default_value = (1.07, 1.015, 0.92, 1.0)
+            s.default_value = (1.10, 1.0, 0.88, 1.0)
     ng.links.new(lens.outputs['Image'], cb.inputs['Image'])
 
     # ---- 5. Hue / Saturation ------------------------------------------------------
     hs = _comp_node(ng, 'CompositorNodeHueSat', (220, 0))
     hs.inputs['Hue'].default_value = 0.5
-    hs.inputs['Saturation'].default_value = 1.08
+    hs.inputs['Saturation'].default_value = 1.26
     hs.inputs['Value'].default_value = 1.0
     hs.inputs['Factor'].default_value = 1.0
     ng.links.new(cb.outputs['Image'], hs.inputs['Image'])

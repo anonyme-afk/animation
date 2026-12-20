@@ -140,9 +140,9 @@ CAMERA_KEYS = [
 # 1920x1080 / 24 fps / 600 images.
 RENDER_PRESETS = {
     "final_still": dict(
-        samples=96, adaptive=0.02, res_percent=100, bounces=5, volume_bounces=1,
-        volume_step=2.5, volume_max_steps=96, denoise=True, motion_blur=False,
-        volumes=True, samples_min=16,
+        samples=12, adaptive=0.05, res_percent=100, bounces=4, volume_bounces=1,
+        volume_step=3.0, volume_max_steps=64, denoise=True, motion_blur=False,
+        volumes=True, samples_min=8,
     ),
     "preview": dict(
         samples=24, adaptive=0.06, res_percent=50, bounces=3, volume_bounces=1,
@@ -150,9 +150,9 @@ RENDER_PRESETS = {
         volumes=True, samples_min=8,
     ),
     "animation": dict(
-        samples=14, adaptive=0.08, res_percent=100, bounces=3, volume_bounces=0,
+        samples=4, adaptive=0.12, res_percent=100, bounces=2, volume_bounces=0,
         volume_step=10.0, volume_max_steps=32, denoise=True, motion_blur=False,
-        volumes=False, samples_min=6,
+        volumes=False, samples_min=2,
     ),
 }
 
